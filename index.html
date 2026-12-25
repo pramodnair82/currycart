@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CurryCart">
+  <title>CurryCart — Meal &amp; Shopping Planner</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: calc(12px + env(safe-area-inset-top)) 12px calc(84px + env(safe-area-inset-bottom)); transition: padding-right 0.2s ease; }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .hero { background: #0f172a; color: #fff; padding: 16px 18px; border-radius: 12px; margin-bottom: 10px; }
+    .hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .hero h1 { font-size: 19px; margin: 0 0 4px; }
+    .hero p { font-size: 12.5px; color: #cbd5e1; margin: 0; }
+    .logout-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .guest-banner { background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; margin-bottom: 10px; }
+    .approved-banner { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; padding: 8px 11px; border-radius: 9px; font-size: 12.5px; margin-bottom: 10px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { flex: 1; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #334155; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .cat-header { font-size: 14px; font-weight: 800; color: #0f172a; margin: 16px 0 8px; padding: 6px 10px; background: #e2e8f0; border-radius: 8px; }
+    .aisle-hdr { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0f766e; background: #f0fdfa; border-left: 3px solid #0f766e; padding: 5px 8px; margin: 12px 0 4px; border-radius: 4px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .recipe-top { display: flex; gap: 11px; align-items: flex-start; cursor: pointer; }
+    .recipe-top input { width: 22px; height: 22px; margin-top: 2px; accent-color: #0f766e; flex-shrink: 0; }
+    .recipe-body { padding-left: 33px; }
+    .badge { font-size: 11px; font-weight: 700; color: #0f766e; text-transform: uppercase; }
+    .kept-tag { display: inline-block; background: #dcfce7; color: #166534; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
+    .base-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+    .base-tag { font-size: 11px; font-weight: 600; color: #334155; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 99px; padding: 2px 8px; }
+    .title { font-size: 15.5px; font-weight: 700; margin: 2px 0; }
+    .pitch { font-size: 13px; color: #475569; margin: 0 0 6px; }
+    .sources { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 7px 9px; margin: 6px 0; font-size: 12.5px; }
+    .sources a { color: #1d4ed8; font-weight: 700; text-decoration: underline; }
+    .hack { font-size: 12px; color: #92400e; background: #fffbeb; padding: 7px 9px; border-radius: 6px; margin-top: 6px; }
+    .hack ul { margin: 4px 0 0 16px; padding: 0; }
+    .appl { font-size: 12px; color: #334155; margin-top: 6px; }
+    .keep-toggle { display: flex; align-items: center; gap: 8px; background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; padding: 9px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+    .keep-toggle input { width: 19px; height: 19px; accent-color: #0f766e; flex-shrink: 0; }
+    .region-pill { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; font-size: 12px; font-weight: 600; padding: 7px 10px; border-radius: 8px; margin-bottom: 8px; }
+
+    /* ===================== PROMINENT RED BASE INGREDIENT BOX ===================== */
+    .base-pick-box {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .base-pick-hdr {
+      font-size: 12px;
+      font-weight: 800;
+      color: #991b1b;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 7px;
+    }
+    .ing-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .ing-trigger-btn {
+      flex: 1;
+      background: #dc2626;
+      border: 1px solid #b91c1c;
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .ing-trigger-btn:hover { background: #b91c1c; }
+    .ing-trigger-btn:active { transform: scale(0.99); }
+    .ing-clear-link {
+      background: #ffffff;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 9px 10px;
+      white-space: nowrap;
+    }
+    .surprise-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .surprise-toggle input { width: 18px; height: 18px; accent-color: #dc2626; flex-shrink: 0; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .ing-chip { display: inline-flex; align-items: center; gap: 5px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 99px; padding: 4px 9px; font-size: 12px; font-weight: 700; }
+    .ing-chip button { background: none; border: none; color: #991b1b; font-size: 13px; font-weight: 800; cursor: pointer; padding: 0 2px; line-height: 1; }
+
+    .row-2 { display: flex; gap: 8px; align-items: center; }
+    .row-2 select { width: 140px; flex-shrink: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 13.5px; background: #fff; margin-bottom: 8px; }
+    .add-row { display: flex; gap: 6px; align-items: center; }
+    .add-row input { margin-bottom: 0; }
+    .add-row .qty-in { width: 92px; flex-shrink: 0; }
+    .add-row .add-btn { width: auto; padding: 10px 14px; flex-shrink: 0; font-size: 13.5px; }
+    .btn { display: inline-block; width: 100%; border: none; border-radius: 10px; padding: 13px 16px; font-size: 14.5px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; }
+    .btn-primary { background: #0f766e; color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; margin-top: 8px; }
+    .btn-guest { background: #d97706; color: #fff; margin-top: 8px; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; margin-top: 8px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .sticky-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #cbd5e1; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 12px rgba(15,23,42,0.08); z-index: 50; transition: padding-right 0.2s ease; }
+    .sticky-inner { max-width: 680px; margin: 0 auto; }
+    .section-hdr { font-size: 13px; font-weight: 800; color: #0f172a; margin: 12px 0 6px; }
+    .field-lbl { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .ing-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; cursor: pointer; }
+    .ing-item input { width: 21px; height: 21px; accent-color: #0f766e; flex-shrink: 0; }
+    .ing-qty { color: #64748b; font-size: 12px; margin-left: auto; text-align: right; padding-left: 8px; font-weight: 600; }
+    .shop-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .shop-row.done .shop-label { text-decoration: line-through; color: #94a3b8; }
+    .shop-label { display: flex; align-items: center; gap: 9px; flex: 1; cursor: pointer; font-size: 14px; }
+    .shop-label input { width: 21px; height: 21px; accent-color: #0f766e; flex-shrink: 0; }
+    .shop-links { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+    .store-pill { font-size: 11px; font-weight: 700; color: #fff; text-decoration: none; padding: 5px 7px; border-radius: 6px; }
+    .tesco-pill { background: #00539f; }
+    .morr-pill { background: #006341; }
+    .del-pill { font-size: 11px; font-weight: 800; color: #b91c1c; background: #fee2e2; border: none; padding: 5px 7px; border-radius: 6px; cursor: pointer; }
+    textarea, input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 14px; margin-bottom: 8px; }
+    .pill { background: #faf5ff; border: 1px solid #d8b4fe; color: #581c87; font-size: 12px; padding: 7px 10px; border-radius: 8px; margin-bottom: 10px; }
+    .err-msg { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+    .progress-bar { background: #e2e8f0; border-radius: 99px; height: 9px; overflow: hidden; margin: 8px 0 4px; }
+    .progress-fill { background: #0f766e; height: 100%; width: 0%; transition: width 0.25s; }
+    .hidden { display: none !important; }
+    .status { text-align: center; padding: 24px; color: #475569; font-size: 14px; }
+    pre { background: #f8fafc; border: 1px solid #e2e8f0; padding: 11px; border-radius: 8px; white-space: pre-wrap; font-size: 12.5px; max-height: 280px; overflow-y: auto; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 16px 0; }
+
+    /* ===================== RIGHT-SIDE FLOATING / COLLAPSIBLE BASE INGREDIENTS ===================== */
+    .ing-edge-tab {
+      position: fixed;
+      right: 0;
+      top: 42%;
+      transform: translateY(-50%);
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 12px 0 0 12px;
+      padding: 13px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.4px;
+      box-shadow: -3px 3px 14px rgba(185, 28, 28, 0.35);
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ing-edge-badge {
+      writing-mode: horizontal-tb;
+      background: #fef08a;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 80;
+    }
+    .ing-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(355px, 90vw);
+      background: #ffffff;
+      box-shadow: -6px 0 24px rgba(15, 23, 42, 0.22);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s ease, box-shadow 0.2s ease;
+    }
+    .ing-drawer.open { transform: translateX(0); }
+    .ing-drawer.pulse { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.45), -4px 4px 22px rgba(15, 23, 42, 0.2); }
+
+    @media (min-width: 1080px) {
+      body.has-floating-drawer { padding-right: 364px; }
+      body.has-floating-drawer .sticky-bar { padding-right: 364px; }
+      .ing-drawer.floating-desktop {
+        top: 12px;
+        right: 14px;
+        bottom: 14px;
+        width: 336px;
+        border-radius: 14px;
+        border: 1px solid #cbd5e1;
+        overflow: hidden;
+        z-index: 60;
+        transform: translateX(0);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      }
+    }
+
+    .drawer-hdr {
+      background: #991b1b;
+      color: #fff;
+      padding: calc(13px + env(safe-area-inset-top)) 14px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .drawer-hdr h3 { margin: 0; font-size: 15.5px; }
+    .drawer-hdr p { margin: 3px 0 0; font-size: 11.5px; color: #fecaca; }
+    .drawer-close {
+      background: rgba(15, 23, 42, 0.28);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .drawer-tools {
+      padding: 10px 12px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+    .drawer-tools input { margin-bottom: 0; font-size: 13px; padding: 8px 10px; }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 16px;
+    }
+    .drawer-cat {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 9px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .drawer-cat summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .drawer-cat summary::-webkit-details-marker { display: none; }
+    .drawer-cat summary::after { content: "▾"; font-size: 12px; color: #64748b; margin-left: 6px; }
+    .drawer-cat:not([open]) summary::after { content: "▸"; }
+    .drawer-cat-count {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: auto;
+      margin-right: 6px;
+    }
+    .drawer-cat-note {
+      font-size: 11px;
+      color: #64748b;
+      padding: 6px 12px 2px;
+    }
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 6px;
+      padding: 8px 10px 10px;
+    }
+    .drawer-opt {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: #1e293b;
+      padding: 5px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .drawer-opt:hover { background: #f1f5f9; }
+    .drawer-opt input { width: 17px; height: 17px; accent-color: #dc2626; flex-shrink: 0; margin: 0; }
+    .drawer-custom {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .drawer-custom input { margin-bottom: 0; font-size: 13px; padding: 8px 10px; }
+    .drawer-custom button {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .drawer-ftr {
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .drawer-ftr-row { display: flex; gap: 6px; }
+    .drawer-ftr .btn { padding: 10px 12px; font-size: 13px; margin-top: 0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== SIGN-IN SCREEN ===================== -->
+  <div id="authScreen" class="hidden">
+    <div class="hero">
+      <h1>🔒 CurryCart Meal &amp; Shopping Planner</h1>
+      <p>Sign in as an approved household member, or explore in an isolated Guest Sandbox.</p>
+    </div>
+
+    <div class="card">
+      <div id="authErr" class="err-msg hidden"></div>
+
+      <div class="section-hdr" style="margin-top:0;">Approved User Sign-In</div>
+      <input type="text" id="loginName" placeholder="Your Name" autocomplete="username" onkeydown="if(event.key==='Enter') doApprovedLogin()">
+      <input type="password" id="loginPin" placeholder="Personal PIN" autocomplete="current-password" onkeydown="if(event.key==='Enter') doApprovedLogin()">
+      <button class="btn btn-primary" id="loginBtn" onclick="doApprovedLogin()">🔓 Sign In</button>
+
+      <div id="guestBox" class="hidden">
+        <hr>
+        <div class="section-hdr" style="margin-top:0;">🧪 Guest Sandbox Mode</div>
+        <p style="font-size:12.5px;color:#475569;margin:0 0 10px;">
+          Enter your own allergies and diet goals to build tested recipes and a supermarket checklist — completely isolated from the host's household database.
+        </p>
+        <div id="guestCodeWrap" class="hidden">
+          <input type="password" id="guestPasscode" placeholder="Enter Guest Passcode" onkeydown="if(event.key==='Enter') doGuestCodeLogin()">
+          <button class="btn btn-guest" id="guestCodeBtn" onclick="doGuestCodeLogin()">🧪 Enter Guest Sandbox</button>
+        </div>
+        <button class="btn btn-guest hidden" id="openGuestBtn" onclick="doOpenGuestLogin()">🧪 Try as Guest (Sandbox)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN APP SHELL ===================== -->
+  <div id="appShell" class="hidden">
+    <div class="hero">
+      <div class="hero-row">
+        <div>
+          <h1 id="heroTitle">🍽️ CurryCart Meal &amp; Shopping Planner</h1>
+          <p id="heroSub">Loading your planner…</p>
+        </div>
+        <button class="logout-btn" onclick="signOut()">Switch User</button>
+      </div>
+    </div>
+
+    <div id="guestBanner" class="guest-banner hidden">
+      🧪 <strong>Guest Sandbox Mode:</strong> Uses isolated guest tabs &amp; your own custom dietary preferences below. <span id="guestQuotaTag"></span>
+    </div>
+
+    <div class="tabs">
+      <button id="tabMenuBtn" class="tab-btn active" onclick="switchTab('menu')">🍽️ Weekly Menu</button>
+      <button id="tabShopBtn" class="tab-btn" onclick="switchTab('shop')">🛒 Live Shopping</button>
+    </div>
+
+    <!-- TAB 1: WEEKLY MENU -->
+    <div id="menuView">
+      <div id="familyPill" class="pill hidden">⚠️ Real tested online dishes — adapted to be <strong>100% egg-free &amp; nut-free</strong>, low-salt, and tuned for HbA1c, cholesterol &amp; BP.</div>
+      <div id="approvedBanner" class="approved-banner hidden">✅ <strong>Menu already approved</strong> — you can still add/remove dishes or extras and re-save anytime without duplicating history.</div>
+      <div id="loadingBox" class="card status">⏳ Loading dishes…</div>
+
+      <!-- STEP 1: BASE INGREDIENTS FIRST + ON-DEMAND GENERATOR -->
+      <div id="step1" class="hidden">
+        <div class="card">
+
+          <!-- PART A: BASE INGREDIENT PICKER (ABOVE GENERATOR) -->
+          <div class="base-pick-box">
+            <div class="base-pick-hdr">Step 1: Choose Base Ingredients (Optional)</div>
+            <div class="ing-bar">
+              <button type="button" class="ing-trigger-btn" onclick="openIngredientDrawer()">
+                <span id="ingTriggerLabel">🥗 Click here to pick base ingredients (Veg, Non-Veg, Pulses, Fruits)</span>
+                <span>▶</span>
+              </button>
+              <button type="button" id="ingClearInlineBtn" class="ing-clear-link hidden" onclick="clearPreferredIngredients()">Clear</button>
+            </div>
+            <div id="selectedIngChips" class="chip-wrap hidden"></div>
+            <label class="surprise-toggle">
+              <input type="checkbox" id="surpriseMeCb" checked onchange="onSurpriseMeToggle(this)">
+              <span>🎲 I don't want to select base ingredients — surprise me!</span>
+            </label>
+          </div>
+
+          <!-- PART B: GENERATE FRESH TESTED DISHES (ON-DEMAND) -->
+          <div class="section-hdr" style="margin-top:0;">Step 2: Generate Fresh Tested Dishes (On-Demand)</div>
+
+          <div id="guestProfileWrap" class="hidden">
+            <label class="field-lbl" for="guestProfile">Your Allergies, Diet &amp; Health Requirements (Optional)</label>
+            <textarea id="guestProfile" rows="2" placeholder="e.g. Vegetarian, nut-free, gluten-free, high-protein, low-carb, dairy-free…" oninput="saveGuestProfileLocally()"></textarea>
+          </div>
+
+          <label class="field-lbl" for="freshNote">What would you like? (Overrides defaults &amp; regional lock)</label>
+          <div class="row-2">
+            <input type="text" id="freshNote" placeholder="e.g. '4 quick chicken & pasta dishes' or 'North Indian dry'" oninput="updateRegionLockBanner()">
+            <select id="dishCountSelect" title="Number of new dishes">
+              <option value="">Auto count</option>
+              <option value="2">2 dishes</option>
+              <option value="3">3 dishes</option>
+              <option value="4">4 dishes</option>
+              <option value="6">6 dishes</option>
+              <option value="8">8 dishes</option>
+              <option value="12">12 dishes</option>
+            </select>
+          </div>
+
+          <label id="keepSelectedWrap" class="keep-toggle hidden">
+            <input type="checkbox" id="keepSelectedCb" checked onchange="onKeepToggleChange()">
+            <span id="keepSelectedLabel">Keep my selected dishes &amp; regenerate only the unchecked ones</span>
+          </label>
+
+          <div id="regionLockBanner" class="region-pill hidden"></div>
+
+          <button class="btn btn-secondary" id="freshBtn" onclick="requestFreshMenu()">🔄 Generate Fresh Dishes</button>
+        </div>
+
+        <div id="recipeList"></div>
+
+        <div class="sticky-bar" id="stickyPickBar">
+          <div class="sticky-inner">
+            <button class="btn btn-primary" id="nextStepBtn" onclick="goToStep2()">Next: Review Ingredients (0 selected) →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: UNTICK ITEMS ALREADY AT HOME -->
+      <div id="step2" class="hidden">
+        <div class="card">
+          <h3 style="margin:0 0 6px;">Step 2: Filter Out What's Already at Home</h3>
+          <p style="font-size:13px;color:#475569;margin:0 0 10px;">
+            Duplicates are combined and sorted by UK supermarket aisle.<br>
+            <strong>Fresh items</strong> are pre-ticked — untick anything already in your fridge/freezer.<br>
+            <strong>Storecupboard &amp; Spices</strong> are unticked — tick only what you need to buy.
+          </p>
+          <div id="freshIngredients"></div>
+          <div id="pantryIngredients"></div>
+
+          <div class="section-hdr">Add Extra Household Items (Optional)</div>
+          <textarea id="extraItems" rows="3" placeholder="e.g. Milk, fruit, bread, yoghurt"></textarea>
+        </div>
+
+        <button class="btn btn-primary" id="confirmBtn" onclick="submitFinalPlan()">✅ Approve &amp; Build Live Shopping List</button>
+        <button class="btn btn-secondary" onclick="backToStep1()">← Back to Dish Selection</button>
+      </div>
+
+      <!-- STEP 3: APPROVED + BACK-EDIT BUTTONS + WHATSAPP -->
+      <div id="step3" class="hidden">
+        <div class="card">
+          <h2 id="doneHeading" style="margin:0 0 6px;color:#0f766e;">🎉 Plan Approved!</h2>
+          <p id="doneSummary" style="font-size:14px;color:#334155;"></p>
+          <button class="btn btn-primary" onclick="switchTab('shop')">🛒 Open Live Shopping Checklist Now</button>
+          <a id="doneWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">💬 Send Final List to WhatsApp</a>
+          <div class="row-2" style="margin-top:8px;">
+            <button class="btn btn-secondary" style="margin-top:0;" onclick="backToStep2()">← Edit Ingredients</button>
+            <button class="btn btn-secondary" style="margin-top:0;" onclick="backToStep1FromDone()">← Change Dishes</button>
+          </div>
+          <div class="section-hdr">Shopping List Preview</div>
+          <pre id="plainListBox"></pre>
+          <button class="btn btn-secondary" onclick="copyText('plainListBox')">📋 Copy List</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: LIVE SHOPPING MODE (EDITABLE IN-STORE) -->
+    <div id="shopView" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <h3 style="margin:0;font-size:17px;">🛒 In-Store Checklist</h3>
+            <div id="shopMeta" style="font-size:12px;color:#64748b;">Loading active list…</div>
+          </div>
+          <button style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:7px 11px;font-weight:700;font-size:12px;cursor:pointer;" onclick="loadShoppingList()">🔄 Sync</button>
+        </div>
+        <div class="progress-bar"><div id="shopProgressFill" class="progress-fill"></div></div>
+        <div id="shopProgressText" style="font-size:12px;color:#0f766e;font-weight:700;"></div>
+      </div>
+
+      <!-- QUICK-ADD MISSED ITEM BAR -->
+      <div class="card">
+        <div class="field-lbl">Forgot something? Add it straight to the right aisle:</div>
+        <div class="add-row">
+          <input type="text" id="quickAddItem" placeholder="e.g. Bananas, milk, bread" onkeydown="if(event.key==='Enter') quickAddToShopList()">
+          <input type="text" id="quickAddQty" class="qty-in" placeholder="Qty (opt)" onkeydown="if(event.key==='Enter') quickAddToShopList()">
+          <button class="btn btn-primary add-btn" id="quickAddBtn" onclick="quickAddToShopList()">+ Add</button>
+        </div>
+      </div>
+
+      <div id="shopListContainer" class="card status">⏳ Loading shopping list…</div>
+
+      <a id="shopWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa hidden">💬 Send Remaining Items to WhatsApp</a>
+      <button class="btn btn-secondary" onclick="editMenuFromShop()">✏️ Edit Menu &amp; Rebuild List</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FLOATING / COLLAPSIBLE RIGHT-SIDE BASE INGREDIENTS ===================== -->
+<button type="button" id="ingEdgeTab" class="ing-edge-tab hidden" onclick="openIngredientDrawer()" title="Pick base ingredients">
+  <span>🥗 Pick Base Ingredients</span>
+  <span id="ingEdgeBadge" class="ing-edge-badge hidden">0</span>
+</button>
+
+<div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeIngredientDrawer()"></div>
+
+<aside id="ingDrawer" class="ing-drawer" aria-label="Base Ingredient Preferences">
+  <div class="drawer-hdr">
+    <div>
+      <h3>🥗 Base Ingredients</h3>
+      <p>Tick ingredients to include in newly generated dishes</p>
+    </div>
+    <button type="button" id="drawerCloseBtn" class="drawer-close" onclick="closeIngredientDrawer()">Hide ✕</button>
+  </div>
+
+  <div class="drawer-tools">
+    <input type="text" id="drawerSearch" placeholder="🔍 Filter veg, meat, fish, pulses, fruits…" oninput="filterIngredientDrawer()">
+  </div>
+
+  <div class="drawer-body">
+    <div id="drawerCategories"></div>
+
+    <div class="section-hdr" style="margin-top:10px;">Add Custom Ingredient</div>
+    <div class="drawer-custom">
+      <input type="text" id="customIngInput" placeholder="e.g. Butternut squash, cod" onkeydown="if(event.key==='Enter') addCustomPreferredIngredient()">
+      <button type="button" onclick="addCustomPreferredIngredient()">+ Add</button>
+    </div>
+  </div>
+
+  <div class="drawer-ftr">
+    <div class="drawer-ftr-row">
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="clearPreferredIngredients()">Clear All</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeIngredientDrawer()">Hide</button>
+    </div>
+    <button type="button" id="drawerGenBtn" class="btn btn-primary" onclick="generateFromDrawer()">🔄 Generate New Dishes</button>
+  </div>
+</aside>
+
+<script>
+  /* ===================== CONFIGURATION: PASTE YOUR /exec URL ===================== */
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyo2ThQUjBGH8zM6RD_dw_zJ9wknVK6tkwpIIWdLOF7ps-7mKv622wEKozxShYUw0lG/exec';
+
+  /* ===================== APPS SCRIPT FETCH BRIDGE (CORS-SAFE) ===================== */
+  function createGasRunner(okCb, errCb) {
+    return new Proxy({}, {
+      get: function(_, prop) {
+        if (prop === 'withSuccessHandler') {
+          return function(fn) { return createGasRunner(fn, errCb); };
+        }
+        if (prop === 'withFailureHandler') {
+          return function(fn) { return createGasRunner(okCb, fn); };
+        }
+        return function() {
+          const args = Array.prototype.slice.call(arguments);
+          if (!API_URL || API_URL.indexOf('PASTE_YOUR_') !== -1) {
+            const err = new Error('Replace API_URL in index.html with your Google Apps Script /exec URL.');
+            if (errCb) errCb(err);
+            return;
+          }
+          fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ fn: String(prop), args: args })
+          })
+            .then(function(res) { return res.text(); })
+            .then(function(txt) {
+              let parsed;
+              try {
+                parsed = JSON.parse(txt);
+              } catch (e) {
+                throw new Error('Server did not return JSON. Verify Apps Script has doPost() deployed as a New Version with access set to Anyone.');
+              }
+              if (!parsed || !parsed.ok) {
+                throw new Error((parsed && parsed.error) || 'Server error.');
+              }
+              if (okCb) okCb(parsed.data);
+            })
+            .catch(function(err) {
+              if (errCb) errCb(err);
+              else console.error(err);
+            });
+        };
+      }
+    });
+  }
+  window.google = { script: { run: createGasRunner(null, null) } };
+
+  /* ===================== URL PARAMS & PWA SERVICE WORKER ===================== */
+  const _params = new URLSearchParams(window.location.search);
+  const _rawPlanId = (_params.get('planId') || '').trim();
+  const INITIAL_PLAN_ID = /^[A-Za-z0-9_-]{0,64}$/.test(_rawPlanId) ? _rawPlanId : '';
+  const INITIAL_VIEW = (_params.get('view') || '').trim().toLowerCase() === 'shop' ? 'shop' : 'menu';
+  const INITIAL_TOKEN = (_params.get('token') || '').trim();
+
+  if (INITIAL_TOKEN && window.history && window.history.replaceState) {
+    // Strip ?token=... from address bar immediately so it isn't left in browser history
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
+
+  const STORAGE_KEY = 'fmp_saved_auth_v1';
+  const GUEST_PROFILE_KEY = 'fmp_guest_profile_v1';
+
+  const SOUTH_INDIAN_RE = /\b(south\s*indian|kerala|malabar|kottayam|travancore|nadan|tamil|chettinad|andhra|telangana|karnataka|udupi|mangalorean|thoran|avial|sambar|rasam|moru|pulissery|theeyal|mezhukkupuratti|olan|erissery|kadala|varattiyathu|mulakittathu|pollichathu|mappas|poriyal|kootu|kuzhambu|pachadi|upperi|ishtew|kerala\s*stew|meen\s*curry|ayala|neymeen|cherupayar|vellarikkai)\b/i;
+  const NORTH_INDIAN_RE = /\b(north\s*indian|punjabi|mughlai|delhi|awadhi|lucknowi|rajasthani|gujarati|kashmiri|amritsari|dhaba|tandoori|tikka|makhani|do\s*pyaza|kadai|karahi|bhuna|saag|palak|rajma|chole|chana\s*masala|dal\s*tadka|dal\s*makhani|aloo\s*gobi|baingan\s*bharta|bhindi\s*masala|matar\s*paneer|shahi|rogan\s*josh|jeera\s*aloo|dum\s*aloo|kofta)\b/i;
+
+  let activeAuth = null;
+  let activeRole = null;
+  let currentPlan = null;
+  let consolidatedItems = [];
+  let activeShopData = null;
+  let selectedBaseIngredients = [];
+  let desktopDrawerDismissed = false;
+
+  function isDesktopWide() {
+    return window.innerWidth >= 1080;
+  }
+
+  function getIngredientCatalogForRole(role) {
+    const isGuest = role === 'guest';
+    return [
+      {
+        id: 'veg',
+        title: '🥦 Vegetables',
+        openByDefault: true,
+        items: [
+          'Okra (Bhindi)', 'Yellow Cucumber (Vellarikkai)', 'Aubergine (Brinjal)', 'Courgette',
+          'Cauliflower', 'Broccoli', 'Cabbage', 'Spinach',
+          'Green Beans', 'Carrots', 'Bell Peppers', 'Mushrooms',
+          'Bitter Gourd', 'Ash Gourd', 'Drumstick', 'Beetroot',
+          'Ivy Gourd (Kovakka)', 'Ridge / Snake Gourd', 'Pumpkin / Squash', 'Pak Choi',
+          'Peas', 'Sweetcorn', 'Sweet Potato', 'Potato',
+          'Yam (Chena)', 'Raw Plantain'
+        ]
+      },
+      {
+        id: 'nonveg',
+        title: '🍗 Non-Veg (Meat, Seafood' + (isGuest ? ' & Eggs)' : ')'),
+        openByDefault: true,
+        note: isGuest
+          ? 'Includes meat, seafood & eggs (still obeys any diet/allergies in your profile box).'
+          : 'Family Mode: egg-free, no red meat & no shellfish for allergy/health safety.',
+        items: isGuest
+          ? [
+              'Chicken Breast', 'Chicken Thighs', 'Eggs', 'Salmon',
+              'Mackerel', 'Sea Bass', 'Sea Bream', 'Cod / White Fish',
+              'Prawns / Seafood', 'Lamb', 'Beef / Mince', 'Pork', 'Turkey'
+            ]
+          : [
+              'Skinless Chicken Breast', 'Skinless Chicken Thighs',
+              'Indian Mackerel (Ayala)', 'Salmon',
+              'Sea Bass', 'Sea Bream', 'King Fish (Neymeen)'
+            ]
+      },
+      {
+        id: 'pulses',
+        title: '🫘 Pulses & Plant Protein',
+        openByDefault: false,
+        items: isGuest
+          ? [
+              'Black Chana (Kadala)', 'Chickpeas', 'Green Gram (Cherupayar)', 'Toor Dal',
+              'Moong Dal', 'Red Lentils (Masoor)', 'Chana Dal', 'Urad Dal',
+              'Red Chawli (Vanpayar)', 'Black Beans', 'Kidney Beans (Rajma)', 'Cannellini Beans',
+              'Edamame', 'Tofu', 'Paneer'
+            ]
+          : [
+              'Black Chana (Kadala)', 'Chickpeas', 'Green Gram (Cherupayar)', 'Toor Dal',
+              'Moong Dal', 'Red Lentils (Masoor)', 'Chana Dal', 'Urad Dal',
+              'Red Chawli (Vanpayar)', 'Black Beans', 'Kidney Beans (Rajma)', 'Cannellini Beans',
+              'Edamame', 'Tofu'
+            ]
+      },
+      {
+        id: 'fruits',
+        title: '🥭 Fruits (Cooking & Dishes)',
+        openByDefault: false,
+        items: [
+          'Raw Mango', 'Ripe Mango', 'Pineapple', 'Avocado',
+          'Jackfruit (Chakka)', 'Ripe Plantain (Nendran)', 'Apple', 'Pomegranate',
+          'Orange / Citrus', 'Berries'
+        ]
+      }
+    ];
+  }
+
+  function strictEncode(str) {
+    return encodeURIComponent(String(str || '').trim())
+      .replace(/[!'()*]/g, function(c) {
+        return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+      });
+  }
+
+  function buildHost(parts) {
+    return 'https:' + '//' + parts.join('.');
+  }
+
+  function makeSafeUrl(raw, fallbackQuery) {
+    let s = String(raw || '').trim();
+    const md = s.match(/\((https?:\/\/[^)\s]+)\)/i);
+    if (md) s = md[1];
+
+    const googleMarker = ['google', 'com'].join('.') + '/search';
+    if (!s || s.indexOf(googleMarker) !== -1) {
+      return buildHost(['www', 'google', 'com']) + '/search?q=' + strictEncode(fallbackQuery || 'recipe');
+    }
+
+    s = s.replace(/\s+/g, '%20').replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
+    if (/^https?:\/\/[^\s"'<>[\]]+$/i.test(s)) return s;
+    return buildHost(['www', 'google', 'com']) + '/search?q=' + strictEncode(fallbackQuery || 'recipe');
+  }
+
+  function buildTescoUrl(item) {
+    return buildHost(['www', 'tesco', 'com']) + '/groceries/en-GB/search?query=' + strictEncode(item);
+  }
+
+  function buildMorrUrl(item) {
+    return buildHost(['groceries', 'morrisons', 'com']) + '/search?q=' + strictEncode(item);
+  }
+
+  function buildWaUrl(text) {
+    return buildHost(['wa', 'me']) + '/?text=' + strictEncode(text);
+  }
+
+  window.onload = function() {
+    window.addEventListener('resize', updateDrawerLayout);
+
+    // Fetch non-secret Guest UI flags from Apps Script
+    google.script.run
+      .withSuccessHandler(function(cfg) {
+        if (!cfg) return;
+        if (cfg.hasGuestCode) document.getElementById('guestCodeWrap').classList.remove('hidden');
+        if (cfg.allowOpenGuest) document.getElementById('openGuestBtn').classList.remove('hidden');
+        if (cfg.hasGuestCode || cfg.allowOpenGuest) {
+          document.getElementById('guestBox').classList.remove('hidden');
+        }
+      })
+      .withFailureHandler(function(err) {
+        showAuthError(err.message || err);
+      })
+      .getPublicConfig();
+
+    if (INITIAL_TOKEN) {
+      attemptLogin({ token: INITIAL_TOKEN }, false, false);
+      return;
+    }
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        attemptLogin(JSON.parse(saved), false, true);
+        return;
+      }
+    } catch (e) {}
+
+    document.getElementById('authScreen').classList.remove('hidden');
+  };
+
+  function doApprovedLogin() {
+    const name = document.getElementById('loginName').value.trim();
+    const pin = document.getElementById('loginPin').value.trim();
+    if (!name || !pin) {
+      showAuthError('Please enter both your name and PIN.');
+      return;
+    }
+    attemptLogin({ name: name, pin: pin }, true, false);
+  }
+
+  function doGuestCodeLogin() {
+    const code = document.getElementById('guestPasscode').value.trim();
+    if (!code) {
+      showAuthError('Please enter the Guest Passcode.');
+      return;
+    }
+    attemptLogin({ pin: code }, true, false);
+  }
+
+  function doOpenGuestLogin() {
+    attemptLogin({ mode: 'guest' }, true, false);
+  }
+
+  function attemptLogin(authObj, saveLocally, silent) {
+    hideAuthError();
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.ok) {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          document.getElementById('appShell').classList.add('hidden');
+          document.getElementById('authScreen').classList.remove('hidden');
+          if (!silent) showAuthError((res && res.error) || 'Access denied.');
+          return;
+        }
+        activeAuth = authObj;
+        activeRole = res.role;
+        if (saveLocally) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(authObj)); } catch (e) {}
+        }
+        enterApp(res);
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('authScreen').classList.remove('hidden');
+        if (!silent) showAuthError(err.message || err);
+      })
+      .verifyLogin(authObj);
+  }
+
+  function enterApp(sessionInfo) {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+
+    const isGuest = sessionInfo.role === 'guest';
+    document.getElementById('guestBanner').classList.toggle('hidden', !isGuest);
+    document.getElementById('guestProfileWrap').classList.toggle('hidden', !isGuest);
+    document.getElementById('familyPill').classList.toggle('hidden', isGuest);
+
+    selectedBaseIngredients = [];
+    desktopDrawerDismissed = false;
+    renderIngredientDrawer();
+    syncSelectedIngredientUI();
+
+    if (isGuest) {
+      document.getElementById('heroTitle').innerText = '🍽️ Guest Meal & Shopping Planner';
+      document.getElementById('extraItems').placeholder = 'e.g. Milk, fruit, bread, yoghurt';
+      if (sessionInfo.guestRemaining !== null) {
+        document.getElementById('guestQuotaTag').innerText = `(${sessionInfo.guestRemaining} fresh generations left today)`;
+      }
+      try {
+        const savedProf = localStorage.getItem(GUEST_PROFILE_KEY);
+        document.getElementById('guestProfile').value = savedProf || '';
+      } catch (e) {
+        document.getElementById('guestProfile').value = '';
+      }
+    } else {
+      document.getElementById('heroTitle').innerText = '🍽️ CurryCart Family Planner';
+      document.getElementById('extraItems').placeholder = "e.g. Full-fat Lancashire yoghurt, kids' fruit, semi-skimmed milk, M&S herb chicken skewers";
+    }
+
+    document.getElementById('confirmBtn').innerText = isGuest
+      ? '✅ Approve & Build Guest Shopping List'
+      : '✅ Approve, Email Plan & Build Live Shopping List';
+
+    switchTab(INITIAL_VIEW === 'shop' ? 'shop' : 'menu');
+  }
+
+  function saveGuestProfileLocally() {
+    try {
+      localStorage.setItem(GUEST_PROFILE_KEY, document.getElementById('guestProfile').value);
+    } catch (e) {}
+  }
+
+  function signOut() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    activeAuth = null;
+    activeRole = null;
+    currentPlan = null;
+    consolidatedItems = [];
+    activeShopData = null;
+    selectedBaseIngredients = [];
+    desktopDrawerDismissed = false;
+
+    document.getElementById('loginName').value = '';
+    document.getElementById('loginPin').value = '';
+    document.getElementById('guestPasscode').value = '';
+    document.getElementById('extraItems').value = '';
+    document.getElementById('freshNote').value = '';
+    document.getElementById('dishCountSelect').value = '';
+    document.getElementById('guestProfile').value = '';
+    document.getElementById('quickAddItem').value = '';
+    document.getElementById('quickAddQty').value = '';
+    document.getElementById('drawerSearch').value = '';
+    document.getElementById('customIngInput').value = '';
+
+    document.getElementById('recipeList').innerHTML = '';
+    document.getElementById('freshIngredients').innerHTML = '';
+    document.getElementById('pantryIngredients').innerHTML = '';
+    document.getElementById('plainListBox').innerText = '';
+    document.getElementById('shopListContainer').className = 'card status';
+    document.getElementById('shopListContainer').innerHTML = '⏳ Loading shopping list…';
+    document.getElementById('shopMeta').innerText = 'Loading active list…';
+    document.getElementById('shopProgressText').innerText = '';
+    document.getElementById('shopProgressFill').style.width = '0%';
+    document.getElementById('shopWaBtn').classList.add('hidden');
+    document.getElementById('approvedBanner').classList.add('hidden');
+    document.getElementById('regionLockBanner').classList.add('hidden');
+
+    document.getElementById('tabMenuBtn').classList.add('active');
+    document.getElementById('tabShopBtn').classList.remove('active');
+    document.getElementById('menuView').classList.remove('hidden');
+    document.getElementById('shopView').classList.add('hidden');
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step3').classList.add('hidden');
+
+    document.getElementById('appShell').classList.add('hidden');
+    document.getElementById('authScreen').classList.remove('hidden');
+    syncSelectedIngredientUI();
+    hideAllDrawerStates();
+  }
+
+  function showAuthError(msg) {
+    const el = document.getElementById('authErr');
+    el.innerText = msg;
+    el.classList.remove('hidden');
+  }
+
+  function hideAuthError() {
+    document.getElementById('authErr').classList.add('hidden');
+  }
+
+  /* ===================== BASE INGREDIENT FLOATING PANEL / MOBILE DRAWER ===================== */
+
+  function isStep1Visible() {
+    const appVisible = !document.getElementById('appShell').classList.contains('hidden');
+    const menuVisible = !document.getElementById('menuView').classList.contains('hidden');
+    const step1Visible = !document.getElementById('step1').classList.contains('hidden');
+    return appVisible && menuVisible && step1Visible;
+  }
+
+  function hideAllDrawerStates() {
+    const drawer = document.getElementById('ingDrawer');
+    drawer.classList.remove('open', 'floating-desktop', 'pulse');
+    document.getElementById('drawerBackdrop').classList.add('hidden');
+    document.getElementById('ingEdgeTab').classList.add('hidden');
+    document.body.classList.remove('has-floating-drawer');
+  }
+
+  function updateDrawerLayout() {
+    const drawer = document.getElementById('ingDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const edgeTab = document.getElementById('ingEdgeTab');
+
+    if (!isStep1Visible()) {
+      hideAllDrawerStates();
+      return;
+    }
+
+    if (isDesktopWide()) {
+      backdrop.classList.add('hidden');
+      drawer.classList.remove('open');
+      if (!desktopDrawerDismissed) {
+        drawer.classList.add('floating-desktop');
+        document.body.classList.add('has-floating-drawer');
+        edgeTab.classList.add('hidden');
+      } else {
+        drawer.classList.remove('floating-desktop');
+        document.body.classList.remove('has-floating-drawer');
+        edgeTab.classList.remove('hidden');
+      }
+    } else {
+      drawer.classList.remove('floating-desktop');
+      document.body.classList.remove('has-floating-drawer');
+      const isOpen = drawer.classList.contains('open');
+      backdrop.classList.toggle('hidden', !isOpen);
+      edgeTab.classList.toggle('hidden', isOpen);
+    }
+  }
+
+  function openIngredientDrawer() {
+    const drawer = document.getElementById('ingDrawer');
+    if (isDesktopWide()) {
+      const wasAlreadyFloating = !desktopDrawerDismissed && drawer.classList.contains('floating-desktop');
+      desktopDrawerDismissed = false;
+      updateDrawerLayout();
+      if (wasAlreadyFloating) {
+        drawer.classList.remove('pulse');
+        void drawer.offsetWidth;
+        drawer.classList.add('pulse');
+        setTimeout(function() { drawer.classList.remove('pulse'); }, 700);
+      }
+      const searchEl = document.getElementById('drawerSearch');
+      if (searchEl) searchEl.focus();
+    } else {
+      drawer.classList.add('open');
+      updateDrawerLayout();
+    }
+  }
+
+  function closeIngredientDrawer() {
+    const drawer = document.getElementById('ingDrawer');
+    if (isDesktopWide()) {
+      desktopDrawerDismissed = true;
+    } else {
+      drawer.classList.remove('open');
+    }
+    updateDrawerLayout();
+    syncSelectedIngredientUI();
+  }
+
+  function renderIngredientDrawer() {
+    const catalog = getIngredientCatalogForRole(activeRole);
+    const selLower = new Set(selectedBaseIngredients.map(s => s.toLowerCase()));
+    const html = catalog.map(cat => {
+      const catSelected = cat.items.filter(i => selLower.has(i.toLowerCase())).length;
+      return `
+        <details class="drawer-cat" data-cat-id="${esc(cat.id)}" ${cat.openByDefault ? 'open' : ''}>
+          <summary>
+            <span>${esc(cat.title)}</span>
+            <span class="drawer-cat-count ${catSelected ? '' : 'hidden'}" id="catCount_${esc(cat.id)}">${catSelected}</span>
+          </summary>
+          ${cat.note ? `<div class="drawer-cat-note">${esc(cat.note)}</div>` : ''}
+          <div class="drawer-grid">
+            ${cat.items.map(item => `
+              <label class="drawer-opt" data-opt-label="${esc(item.toLowerCase())}">
+                <input type="checkbox" class="base-ing-cb" value="${esc(item)}" ${selLower.has(item.toLowerCase()) ? 'checked' : ''} onchange="onToggleBaseIngredient(this)">
+                <span>${esc(item)}</span>
+              </label>
+            `).join('')}
+          </div>
+        </details>`;
+    }).join('');
+    document.getElementById('drawerCategories').innerHTML = html;
+  }
+
+  function filterIngredientDrawer() {
+    const q = document.getElementById('drawerSearch').value.trim().toLowerCase();
+    document.querySelectorAll('#drawerCategories .drawer-cat').forEach(det => {
+      let visibleInCat = 0;
+      det.querySelectorAll('.drawer-opt').forEach(opt => {
+        const match = !q || (opt.getAttribute('data-opt-label') || '').indexOf(q) !== -1;
+        opt.classList.toggle('hidden', !match);
+        if (match) visibleInCat += 1;
+      });
+      if (q && visibleInCat > 0) det.setAttribute('open', '');
+      det.classList.toggle('hidden', Boolean(q && visibleInCat === 0));
+    });
+  }
+
+  function onSurpriseMeToggle(cbEl) {
+    if (cbEl.checked) {
+      clearPreferredIngredients();
+    } else if (selectedBaseIngredients.length === 0) {
+      openIngredientDrawer();
+    }
+  }
+
+  function onToggleBaseIngredient(cbEl) {
+    const val = String(cbEl.value || '').trim();
+    if (!val) return;
+    const idx = selectedBaseIngredients.findIndex(x => x.toLowerCase() === val.toLowerCase());
+    if (cbEl.checked && idx === -1) {
+      selectedBaseIngredients.push(val);
+    } else if (!cbEl.checked && idx !== -1) {
+      selectedBaseIngredients.splice(idx, 1);
+    }
+    syncSelectedIngredientUI();
+  }
+
+  function addCustomPreferredIngredient() {
+    const input = document.getElementById('customIngInput');
+    const raw = input.value.trim();
+    if (!raw) return;
+
+    raw.split(/[,]+/).map(s => s.trim()).filter(Boolean).forEach(part => {
+      const exists = selectedBaseIngredients.some(x => x.toLowerCase() === part.toLowerCase());
+      if (!exists) selectedBaseIngredients.push(part);
+      document.querySelectorAll('.base-ing-cb').forEach(cb => {
+        if (cb.value.toLowerCase() === part.toLowerCase()) cb.checked = true;
+      });
+    });
+
+    input.value = '';
+    syncSelectedIngredientUI();
+  }
+
+  function removePreferredIngredient(label) {
+    const target = String(label || '').toLowerCase();
+    selectedBaseIngredients = selectedBaseIngredients.filter(x => x.toLowerCase() !== target);
+    document.querySelectorAll('.base-ing-cb').forEach(cb => {
+      if (cb.value.toLowerCase() === target) cb.checked = false;
+    });
+    syncSelectedIngredientUI();
+  }
+
+  function clearPreferredIngredients() {
+    selectedBaseIngredients = [];
+    document.querySelectorAll('.base-ing-cb').forEach(cb => { cb.checked = false; });
+    syncSelectedIngredientUI();
+  }
+
+  function syncSelectedIngredientUI() {
+    const count = selectedBaseIngredients.length;
+    const chipsEl = document.getElementById('selectedIngChips');
+    const clearBtn = document.getElementById('ingClearInlineBtn');
+    const triggerLbl = document.getElementById('ingTriggerLabel');
+    const edgeBadge = document.getElementById('ingEdgeBadge');
+    const drawerGenBtn = document.getElementById('drawerGenBtn');
+    const surpriseCb = document.getElementById('surpriseMeCb');
+
+    if (surpriseCb) {
+      surpriseCb.checked = (count === 0);
+    }
+
+    if (count > 0) {
+      triggerLbl.innerText = `🥗 ${count} Base Ingredient${count === 1 ? '' : 's'} Picked — Click to Change`;
+      clearBtn.classList.remove('hidden');
+      chipsEl.classList.remove('hidden');
+      chipsEl.innerHTML = selectedBaseIngredients.map(ing =>
+        `<span class="ing-chip">${esc(ing)} <button type="button" title="Remove" data-ing="${esc(ing)}" onclick="removePreferredIngredient(this.getAttribute('data-ing'))">×</button></span>`
+      ).join('');
+      edgeBadge.innerText = String(count);
+      edgeBadge.classList.remove('hidden');
+      drawerGenBtn.innerText = `🔄 Generate Using ${count} Ingredient${count === 1 ? '' : 's'}`;
+    } else {
+      triggerLbl.innerText = '🥗 Click here to pick base ingredients (Veg, Non-Veg, Pulses, Fruits)';
+      clearBtn.classList.add('hidden');
+      chipsEl.classList.add('hidden');
+      chipsEl.innerHTML = '';
+      edgeBadge.classList.add('hidden');
+      drawerGenBtn.innerText = '🔄 Surprise Me & Generate Dishes';
+    }
+
+    const catalog = getIngredientCatalogForRole(activeRole);
+    const selLower = new Set(selectedBaseIngredients.map(s => s.toLowerCase()));
+    catalog.forEach(cat => {
+      const badge = document.getElementById('catCount_' + cat.id);
+      if (!badge) return;
+      const n = cat.items.filter(i => selLower.has(i.toLowerCase())).length;
+      badge.innerText = String(n);
+      badge.classList.toggle('hidden', n === 0);
+    });
+
+    updateGenerateBtnLabel();
+  }
+
+  function generateFromDrawer() {
+    if (!isDesktopWide()) {
+      document.getElementById('ingDrawer').classList.remove('open');
+      updateDrawerLayout();
+    }
+    requestFreshMenu();
+  }
+
+  /* ===================== REGIONAL LOCK INDICATOR ===================== */
+
+  function detectIndianRegionClient(recipe) {
+    if (!recipe) return null;
+    const cat = String(recipe.category || '');
+    const text = `${recipe.cuisine || ''} ${recipe.title || ''}`;
+    const isIndian = cat === 'Indian Gravy' || cat === 'Indian Semi-Gravy' || cat === 'Indian Dry' || /\bindian\b/i.test(text);
+    if (!isIndian) return null;
+    const isSouth = SOUTH_INDIAN_RE.test(text);
+    const isNorth = NORTH_INDIAN_RE.test(text);
+    if (isSouth && !isNorth) return 'south';
+    if (isNorth && !isSouth) return 'north';
+    return null;
+  }
+
+  function updateRegionLockBanner() {
+    const banner = document.getElementById('regionLockBanner');
+    const keepChecked = document.getElementById('keepSelectedCb').checked;
+    if (!currentPlan || !Array.isArray(currentPlan.recipes) || !keepChecked) {
+      banner.classList.add('hidden');
+      return;
+    }
+
+    const selectedIds = Array.from(document.querySelectorAll('.recipe-cb:checked')).map(el => el.value);
+    if (!selectedIds.length) {
+      banner.classList.add('hidden');
+      return;
+    }
+
+    let southCnt = 0;
+    let northCnt = 0;
+    currentPlan.recipes.forEach(r => {
+      if (selectedIds.indexOf(r.id) === -1) return;
+      const reg = detectIndianRegionClient(r);
+      if (reg === 'south') southCnt += 1;
+      else if (reg === 'north') northCnt += 1;
+    });
+
+    const note = document.getElementById('freshNote').value.trim();
+    const asksSouth = SOUTH_INDIAN_RE.test(note);
+    const asksNorth = NORTH_INDIAN_RE.test(note);
+
+    if (southCnt > 0 && northCnt === 0 && !asksNorth) {
+      banner.innerText = '🧭 South Indian dish kept — new Indian dishes will stay South Indian (mention "North Indian" in prompt to override).';
+      banner.classList.remove('hidden');
+    } else if (northCnt > 0 && southCnt === 0 && !asksSouth) {
+      banner.innerText = '🧭 North Indian dish kept — new Indian dishes will stay North Indian (mention "South Indian" in prompt to override).';
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  /* ===================== APP TABS & MENU FLOW ===================== */
+
+  function switchTab(tab) {
+    const isShop = tab === 'shop';
+    document.getElementById('ingDrawer').classList.remove('open');
+    document.getElementById('tabMenuBtn').classList.toggle('active', !isShop);
+    document.getElementById('tabShopBtn').classList.toggle('active', isShop);
+    document.getElementById('menuView').classList.toggle('hidden', isShop);
+    document.getElementById('shopView').classList.toggle('hidden', !isShop);
+
+    if (isShop) {
+      loadShoppingList();
+    } else if (!currentPlan) {
+      loadMenuPlan();
+    }
+    updateDrawerLayout();
+    window.scrollTo(0, 0);
+  }
+
+  function editMenuFromShop() {
+    switchTab('menu');
+    if (currentPlan && !currentPlan.empty) {
+      document.getElementById('step3').classList.add('hidden');
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+    }
+    updateDrawerLayout();
+  }
+
+  function loadMenuPlan() {
+    document.getElementById('loadingBox').classList.remove('hidden');
+    document.getElementById('step1').classList.add('hidden');
+    updateDrawerLayout();
+    google.script.run
+      .withSuccessHandler(renderPlan)
+      .withFailureHandler(showError)
+      .getPlanData(activeAuth, INITIAL_PLAN_ID);
+  }
+
+  function showError(err) {
+    document.getElementById('loadingBox').classList.remove('hidden');
+    document.getElementById('loadingBox').innerText = '❌ Error: ' + (err.message || err);
+  }
+
+  function renderPlan(plan) {
+    document.getElementById('loadingBox').classList.add('hidden');
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step3').classList.add('hidden');
+    updateDrawerLayout();
+
+    if (!plan || plan.empty) {
+      currentPlan = null;
+      document.getElementById('approvedBanner').classList.add('hidden');
+      document.getElementById('extraItems').value = '';
+      document.getElementById('heroSub').innerText = activeRole === 'guest'
+        ? 'Pick base ingredients above (or leave "Surprise me!" ticked) and tap Generate.'
+        : 'No menu generated yet — tap Generate below.';
+      document.getElementById('recipeList').innerHTML = '';
+      updatePickCount();
+      return;
+    }
+
+    currentPlan = plan;
+    document.getElementById('heroSub').innerText = (plan.createdLabel || '') + ' • ' + (plan.weekSummary || '');
+
+    const isApproved = String(plan.status || '').indexOf('Approved') === 0;
+    document.getElementById('approvedBanner').classList.toggle('hidden', !isApproved);
+
+    document.getElementById('extraItems').value = plan.extraItemsRaw || '';
+
+    if (activeRole === 'guest' && plan.guestProfile && !document.getElementById('guestProfile').value) {
+      document.getElementById('guestProfile').value = plan.guestProfile;
+    }
+
+    const keptSet = new Set(Array.isArray(plan.keptIds) ? plan.keptIds : []);
+    const approvedSet = new Set(Array.isArray(plan.approvedIds) ? plan.approvedIds : []);
+
+    const groups = [
+      { key: 'Indian Gravy', label: '🍛 Indian Gravies' },
+      { key: 'Indian Semi-Gravy', label: '🥘 Indian Semi-Gravies' },
+      { key: 'Indian Dry', label: '🥗 Indian Dry Dishes' },
+      { key: 'International', label: '🌍 International Dishes' }
+    ];
+
+    let html = '';
+    groups.forEach(g => {
+      const dishes = (plan.recipes || []).filter(r => r.category === g.key);
+      if (!dishes.length) return;
+      html += `<div class="cat-header">${g.label} (${dishes.length})</div>`;
+      html += dishes.map(r => {
+        const src = r.sourceRecipe || {};
+        const safeUrl = makeSafeUrl(src.url, `${src.dishName || r.title} ${src.siteName || ''} recipe`);
+        const adapts = Array.isArray(r.adaptations) ? r.adaptations : [];
+        const adaptHtml = adapts.map(a => `<li>${esc(a)}</li>`).join('');
+        const baseList = Array.isArray(r.baseIngredients) ? r.baseIngredients : [];
+        const baseHtml = baseList.length
+          ? `<div class="base-tags">${baseList.map(b => `<span class="base-tag">${esc(b)}</span>`).join('')}</div>`
+          : '';
+        const isKept = keptSet.has(r.id) || r.isKept;
+        const isChecked = isKept || approvedSet.has(r.id);
+        return `
+          <div class="card">
+            <label class="recipe-top">
+              <input type="checkbox" class="recipe-cb" value="${esc(r.id)}" ${isChecked ? 'checked' : ''} onchange="updatePickCount()">
+              <div>
+                <div class="badge">${esc(r.cuisine)} • ${esc(r.prepCookTime)}${isKept ? '<span class="kept-tag">★ Kept</span>' : ''}</div>
+                <div class="title">${esc(r.title)}</div>
+                ${baseHtml}
+                <p class="pitch">${esc(r.shortPitch)}</p>
+              </div>
+            </label>
+            <div class="recipe-body">
+              <div class="sources">
+                <a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(src.dishName || r.title)} (${esc(src.siteName || 'Recipe')}) ↗</a>
+              </div>
+              <div class="hack"><strong>Notes &amp; Adaptations:</strong><ul>${adaptHtml}</ul></div>
+              ${r.appliancePlan ? `<div class="appl"><strong>⚙️ Cooking Method:</strong> ${esc(r.appliancePlan)}</div>` : ''}
+              ${r.recommendedSide && r.recommendedSide.name ? `<div style="font-size:12px;color:#115e59;background:#f0fdfa;border:1px solid #99f6e4;padding:7px 9px;border-radius:6px;margin-top:6px;"><strong>🍚 Side: ${esc(r.recommendedSide.name)}</strong>${r.recommendedSide.whyBest ? ' — ' + esc(r.recommendedSide.whyBest) : ''}${r.recommendedSide.prepAndStorage ? '<br><em>Prep/Store:</em> ' + esc(r.recommendedSide.prepAndStorage) : ''}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    });
+
+    document.getElementById('recipeList').innerHTML = html;
+    updatePickCount();
+  }
+
+  function updatePickCount() {
+    const count = document.querySelectorAll('.recipe-cb:checked').length;
+    document.getElementById('nextStepBtn').innerText =
+      `Next: Review Ingredients (${count} ${count === 1 ? 'dish' : 'dishes'} selected) →`;
+
+    const keepWrap = document.getElementById('keepSelectedWrap');
+    if (count > 0 && currentPlan && !currentPlan.empty) {
+      keepWrap.classList.remove('hidden');
+      document.getElementById('keepSelectedLabel').innerText =
+        `Keep my ${count} selected dish${count === 1 ? '' : 'es'} & regenerate only the unchecked ones`;
+    } else {
+      keepWrap.classList.add('hidden');
+    }
+    updateRegionLockBanner();
+    updateGenerateBtnLabel();
+  }
+
+  function onKeepToggleChange() {
+    updateRegionLockBanner();
+    updateGenerateBtnLabel();
+  }
+
+  function updateGenerateBtnLabel() {
+    const count = document.querySelectorAll('.recipe-cb:checked').length;
+    const keepChecked = document.getElementById('keepSelectedCb').checked;
+    const ingCount = selectedBaseIngredients.length;
+    const ingSuffix = ingCount > 0 ? ` (${ingCount} base ing.)` : '';
+    const btn = document.getElementById('freshBtn');
+
+    if (count > 0 && keepChecked && currentPlan && !currentPlan.empty) {
+      btn.innerText = `🔄 Keep ${count} Selected & Generate Fresh Dishes${ingSuffix}`;
+    } else {
+      btn.innerText = `🔄 Generate Brand New Dishes${ingSuffix}`;
+    }
+  }
+
+  function requestFreshMenu() {
+    const btn = document.getElementById('freshBtn');
+    const note = document.getElementById('freshNote').value.trim();
+    const guestProfile = activeRole === 'guest' ? document.getElementById('guestProfile').value.trim() : '';
+    const countVal = document.getElementById('dishCountSelect').value;
+    const selectedIds = Array.from(document.querySelectorAll('.recipe-cb:checked')).map(el => el.value);
+    const hasCurrentPlan = Boolean(currentPlan && currentPlan.planId);
+    const keepLiked = selectedIds.length > 0 && document.getElementById('keepSelectedCb').checked && hasCurrentPlan;
+
+    const totalVisible = document.querySelectorAll('.recipe-cb').length;
+    if (keepLiked && totalVisible > 0 && selectedIds.length >= totalVisible && !countVal && !note) {
+      alert('All dishes are currently ticked to keep. Untick the ones you want replaced, uncheck "Keep selected", or choose a dish count to add extra dishes.');
+      return;
+    }
+
+    const surpriseOn = document.getElementById('surpriseMeCb').checked;
+    const chosenBases = surpriseOn ? [] : selectedBaseIngredients.slice();
+
+    btn.disabled = true;
+    let elapsed = 0;
+    const baseLabel = keepLiked
+      ? `⏳ Keeping ${selectedIds.length} & generating fresh unchecked dishes`
+      : '⏳ Generating brand new dishes with fresh base ingredients';
+    btn.innerText = `${baseLabel}… 0s (usually 20–45s)`;
+
+    const genTimer = setInterval(function() {
+      elapsed += 1;
+      btn.innerText = `${baseLabel}… ${elapsed}s`;
+    }, 1000);
+
+    google.script.run
+      .withSuccessHandler(function(newPlan) {
+        clearInterval(genTimer);
+        btn.disabled = false;
+        if (activeRole === 'guest' && newPlan.guestRemaining !== null && newPlan.guestRemaining !== undefined) {
+          document.getElementById('guestQuotaTag').innerText = `(${newPlan.guestRemaining} fresh generations left today)`;
+        }
+        renderPlan(newPlan);
+      })
+      .withFailureHandler(function(err) {
+        clearInterval(genTimer);
+        btn.disabled = false;
+        updateGenerateBtnLabel();
+        alert('Error generating menu: ' + (err.message || err));
+      })
+      .triggerNewMenuFromApp(activeAuth, {
+        userNote: note,
+        guestProfile: guestProfile,
+        requestedCount: countVal ? Number(countVal) : null,
+        currentPlanId: hasCurrentPlan ? currentPlan.planId : '',
+        keepLiked: keepLiked,
+        keptIds: keepLiked ? selectedIds : [],
+        preferredIngredients: chosenBases
+      });
+  }
+
+  function goToStep2() {
+    if (!currentPlan) return;
+    const selectedIds = Array.from(document.querySelectorAll('.recipe-cb:checked')).map(el => el.value);
+    if (!selectedIds.length) {
+      alert('Please tick at least 1 dish first.');
+      return;
+    }
+
+    const btn = document.getElementById('nextStepBtn');
+    btn.disabled = true;
+    btn.innerText = '⏳ Merging quantities & sorting aisles…';
+
+    google.script.run
+      .withSuccessHandler(function(items) {
+        btn.disabled = false;
+        updatePickCount();
+        consolidatedItems = (items || []).map((obj, idx) => Object.assign({ idx: idx }, obj));
+
+        const fresh = consolidatedItems.filter(i => !i.isPantry);
+        const pantry = consolidatedItems.filter(i => i.isPantry);
+
+        document.getElementById('freshIngredients').innerHTML =
+          `<div class="section-hdr">🥬 Fresh &amp; Weekly Items (Untick if Already at Home)</div>` +
+          renderGroupedIngredients(fresh, true);
+
+        document.getElementById('pantryIngredients').innerHTML =
+          `<div class="section-hdr">🧂 Storecupboard, Spices &amp; Oils (Tick Only if Running Low)</div>` +
+          renderGroupedIngredients(pantry, false);
+
+        document.getElementById('ingDrawer').classList.remove('open');
+        document.getElementById('step1').classList.add('hidden');
+        document.getElementById('step2').classList.remove('hidden');
+        updateDrawerLayout();
+        window.scrollTo(0, 0);
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        updatePickCount();
+        alert('Error preparing ingredients: ' + (err.message || err));
+      })
+      .prepareConsolidatedIngredients(activeAuth, currentPlan.planId, selectedIds);
+  }
+
+  function renderGroupedIngredients(list, checkedByDefault) {
+    if (!list.length) return '<div style="font-size:13px;color:#64748b;padding:4px 0;">None</div>';
+    const grouped = {};
+    list.forEach(i => {
+      const a = i.aisle || 'Household Extras';
+      if (!grouped[a]) grouped[a] = [];
+      grouped[a].push(i);
+    });
+    return Object.keys(grouped).map(aisle =>
+      `<div class="aisle-hdr">${esc(aisle)}</div>` +
+      grouped[aisle].map(i => `
+        <label class="ing-item">
+          <input type="checkbox" class="buy-cb" data-idx="${i.idx}" ${checkedByDefault ? 'checked' : ''}>
+          <span>${esc(i.item)}</span>
+          <span class="ing-qty">${esc(i.qty)}</span>
+        </label>`).join('')
+    ).join('');
+  }
+
+  function backToStep1() {
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step1').classList.remove('hidden');
+    updateDrawerLayout();
+    window.scrollTo(0, 0);
+  }
+
+  function backToStep2() {
+    document.getElementById('step3').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+    updateDrawerLayout();
+    window.scrollTo(0, 0);
+  }
+
+  function backToStep1FromDone() {
+    document.getElementById('step3').classList.add('hidden');
+    document.getElementById('step1').classList.remove('hidden');
+    updateDrawerLayout();
+    window.scrollTo(0, 0);
+  }
+
+  function submitFinalPlan() {
+    const btn = document.getElementById('confirmBtn');
+    const selectedIds = Array.from(document.querySelectorAll('.recipe-cb:checked')).map(el => el.value);
+    const buyItems = Array.from(document.querySelectorAll('.buy-cb:checked')).map(el => {
+      const obj = consolidatedItems[Number(el.getAttribute('data-idx'))];
+      return { item: obj.item, qty: obj.qty, aisle: obj.aisle };
+    });
+    const extraRaw = document.getElementById('extraItems').value;
+
+    btn.disabled = true;
+    btn.innerText = '⏳ Saving checklist…';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.innerText = res.role === 'guest'
+          ? '✅ Approve & Build Guest Shopping List'
+          : '✅ Approve, Email Plan & Build Live Shopping List';
+
+        if (currentPlan) {
+          currentPlan.approvedIds = selectedIds;
+          currentPlan.extraItemsRaw = extraRaw;
+          currentPlan.status = `Approved (${res.approvedCount} dishes)`;
+          document.getElementById('approvedBanner').classList.remove('hidden');
+        }
+
+        document.getElementById('doneHeading').innerText = res.emailSent
+          ? (res.wasUpdated ? '🎉 Updated & Emailed to Both Inboxes!' : '🎉 Approved & Sent to Both Inboxes!')
+          : (res.wasUpdated ? '🧪 Updated in Guest Sandbox!' : '🧪 Saved to Guest Sandbox!');
+
+        document.getElementById('doneSummary').innerText = res.emailSent
+          ? `${res.approvedCount} dishes saved to family history (no duplicates) and emailed with ${res.buyCount} aisle-sorted items.`
+          : `${res.approvedCount} dishes saved to your Guest checklist with ${res.buyCount} aisle-sorted items.`;
+
+        document.getElementById('plainListBox').innerText = res.whatsappText || '(No items selected)';
+        document.getElementById('doneWaBtn').href = res.whatsappUrl;
+        document.getElementById('step2').classList.add('hidden');
+        document.getElementById('step3').classList.remove('hidden');
+        updateDrawerLayout();
+        window.scrollTo(0, 0);
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerText = activeRole === 'guest'
+          ? '✅ Approve & Build Guest Shopping List'
+          : '✅ Approve, Email Plan & Build Live Shopping List';
+        alert('Error saving final plan: ' + (err.message || err));
+      })
+      .finalizeAndSendPlan(activeAuth, currentPlan.planId, selectedIds, buyItems, extraRaw);
+  }
+
+  /* ===================== LIVE SHOPPING MODE (CONCURRENCY-SAFE) ===================== */
+
+  function loadShoppingList() {
+    document.getElementById('shopListContainer').innerHTML = '<div class="status">⏳ Syncing active list…</div>';
+    google.script.run
+      .withSuccessHandler(renderShoppingList)
+      .withFailureHandler(function(err) {
+        document.getElementById('shopListContainer').innerHTML = '<div class="status">❌ ' + esc(err.message || err) + '</div>';
+      })
+      .getShoppingList(activeAuth);
+  }
+
+  function quickAddToShopList() {
+    const itemEl = document.getElementById('quickAddItem');
+    const qtyEl = document.getElementById('quickAddQty');
+    const btn = document.getElementById('quickAddBtn');
+    const name = itemEl.value.trim();
+    const qty = qtyEl.value.trim();
+    if (!name) return;
+
+    btn.disabled = true;
+    btn.innerText = '…';
+
+    google.script.run
+      .withSuccessHandler(function(updatedData) {
+        btn.disabled = false;
+        btn.innerText = '+ Add';
+        itemEl.value = '';
+        qtyEl.value = '';
+        renderShoppingList(updatedData);
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerText = '+ Add';
+        alert('Could not add item: ' + (err.message || err));
+      })
+      .addShoppingItem(activeAuth, name, qty);
+  }
+
+  function removeShopItem(btnEl) {
+    const itemName = btnEl.getAttribute('data-item') || '';
+    if (!itemName) return;
+    if (!confirm(`Remove "${itemName}" from your shopping list?`)) return;
+    document.getElementById('shopListContainer').style.opacity = '0.6';
+
+    google.script.run
+      .withSuccessHandler(function(updatedData) {
+        document.getElementById('shopListContainer').style.opacity = '1';
+        renderShoppingList(updatedData);
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('shopListContainer').style.opacity = '1';
+        alert('Could not remove item: ' + (err.message || err));
+      })
+      .removeShoppingItem(activeAuth, itemName);
+  }
+
+  function renderShoppingList(data) {
+    activeShopData = data;
+    const container = document.getElementById('shopListContainer');
+    const waBtn = document.getElementById('shopWaBtn');
+
+    if (!data || data.empty || !data.items.length) {
+      document.getElementById('shopMeta').innerText = 'No active shopping list yet.';
+      document.getElementById('shopProgressText').innerText = '';
+      document.getElementById('shopProgressFill').style.width = '0%';
+      container.className = 'card status';
+      container.innerHTML = 'Approve your dishes on the <strong>Weekly Menu</strong> tab — or add items directly above.';
+      waBtn.classList.add('hidden');
+      return;
+    }
+
+    const tabLabel = data.role === 'guest' ? 'Guest Sandbox' : 'Family Shopping List';
+    document.getElementById('shopMeta').innerText = `Created ${data.created} • ${tabLabel}`;
+
+    const grouped = {};
+    data.items.forEach(item => {
+      const a = item.aisle || 'Household Extras';
+      if (!grouped[a]) grouped[a] = [];
+      grouped[a].push(item);
+    });
+
+    let html = '';
+    Object.keys(grouped).forEach(aisle => {
+      html += `<div class="aisle-hdr">${esc(aisle)}</div>`;
+      html += grouped[aisle].map(i => {
+        const tescoUrl = i.tescoUrl || buildTescoUrl(i.item);
+        const morrUrl = i.morrUrl || buildMorrUrl(i.item);
+        return `
+          <div class="shop-row ${i.checked ? 'done' : ''}">
+            <label class="shop-label">
+              <input type="checkbox" data-item="${esc(i.item)}" ${i.checked ? 'checked' : ''} onchange="onToggleShopItem(this)">
+              <span><strong>${esc(i.item)}</strong>${i.qty ? ` <span style="color:#64748b;font-size:12px;">(${esc(i.qty)})</span>` : ''}</span>
+            </label>
+            <div class="shop-links">
+              <a href="${esc(tescoUrl)}" target="_blank" rel="noopener noreferrer" class="store-pill tesco-pill">Tesco</a>
+              <a href="${esc(morrUrl)}" target="_blank" rel="noopener noreferrer" class="store-pill morr-pill">Morr</a>
+              <button class="del-pill" title="Remove item" data-item="${esc(i.item)}" onclick="removeShopItem(this)">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    });
+
+    container.className = 'card';
+    container.innerHTML = html;
+    updateShopProgress();
+    waBtn.classList.remove('hidden');
+  }
+
+  function onToggleShopItem(cbEl) {
+    const itemName = cbEl.getAttribute('data-item') || '';
+    const isChecked = cbEl.checked;
+    const rowEl = cbEl.closest('.shop-row');
+    if (rowEl) rowEl.classList.toggle('done', isChecked);
+
+    if (activeShopData && activeShopData.items) {
+      const found = activeShopData.items.find(x => x.item.toLowerCase() === itemName.toLowerCase());
+      if (found) found.checked = isChecked;
+    }
+    updateShopProgress();
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.notFound) loadShoppingList();
+      })
+      .withFailureHandler(function(err) {
+        alert('Could not save tick: ' + (err.message || err));
+        loadShoppingList();
+      })
+      .toggleShoppingItem(activeAuth, itemName, isChecked);
+  }
+
+  function updateShopProgress() {
+    if (!activeShopData || !activeShopData.items.length) return;
+    const total = activeShopData.items.length;
+    const done = activeShopData.items.filter(x => x.checked).length;
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('shopProgressFill').style.width = pct + '%';
+    document.getElementById('shopProgressText').innerText = `${done} of ${total} items in trolley (${pct}%)`;
+
+    const remaining = activeShopData.items.filter(x => !x.checked);
+    const lines = [`🛒 *Remaining Shopping Items (${activeShopData.created})*`];
+    remaining.forEach(i => lines.push(`☐ ${i.item}${i.qty ? ' (' + i.qty + ')' : ''}`));
+    document.getElementById('shopWaBtn').href = buildWaUrl(
+      remaining.length ? lines.join('\n') : '✅ All weekly shopping items ticked off!'
+    );
+  }
+
+  function copyText(elId) {
+    const text = document.getElementById(elId).innerText;
+    if (!text) return;
+
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      alert(ok
+        ? 'Copied to clipboard!'
+        : 'Auto-copy was blocked by this browser — please press and hold the list to copy manually.');
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(function() { alert('Copied to clipboard!'); })
+        .catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+</script>
+</body>
+</html>
