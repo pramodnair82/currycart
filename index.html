@@ -308,6 +308,41 @@
     .modal-ing-list { list-style: none; padding: 0; margin: 6px 0 10px; font-size: 13px; }
     .modal-ing-list li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f1f5f9; }
 
+  
+    /* ===================== V3 COOK-READY CARD SECTIONS & BULK TOOLBARS ===================== */
+    .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 10px; margin: 8px 0; font-size: 12px; font-weight: 700; color: #334155; }
+    .bulk-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bulk-btn { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .bulk-btn:hover { background: #e2e8f0; }
+    .bulk-btn.danger { border-color: #fca5a5; background: #fee2e2; color: #b91c1c; }
+    .bulk-btn.danger:hover { background: #fecaca; }
+    .sec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 6px; }
+    .sec-row .section-hdr { margin: 0; }
+    .drawer-cat-bar { display: flex; justify-content: flex-end; gap: 5px; padding: 5px 10px 0; }
+    .drawer-mini-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .drawer-mini-btn:hover { background: #e2e8f0; }
+
+    .cook-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-top: 7px; font-size: 12.5px; color: #1e293b; }
+    .cook-block-hdr { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; color: #0f172a; margin-bottom: 5px; }
+    .ing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 10px; list-style: none; padding: 0; margin: 0; font-size: 12px; }
+    .ing-grid li { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dotted #e2e8f0; padding: 2px 0; }
+    .ing-grid .ig-qty { color: #0f766e; font-weight: 700; white-space: nowrap; }
+    .side-pill { font-size: 9.5px; font-weight: 800; background: #ccfbf1; color: #115e59; padding: 1px 4px; border-radius: 4px; margin-left: 3px; text-transform: uppercase; }
+    .prereq-box { background: #fff7ed; border-left: 3.5px solid #ea580c; border-radius: 6px; padding: 7px 10px; margin-top: 7px; font-size: 12px; color: #9a3412; }
+    .prereq-box ul { margin: 4px 0 0 16px; padding: 0; }
+    .prep-list { margin: 4px 0 0 18px; padding: 0; font-size: 12.5px; line-height: 1.48; color: #1e293b; }
+    .prep-list li { margin-bottom: 4px; }
+    .side-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 8px 10px; margin-top: 7px; font-size: 12px; color: #115e59; }
+    .side-box ol { margin: 4px 0 4px 18px; padding: 0; line-height: 1.45; }
+    .side-box li { margin-bottom: 3px; }
+    .store-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 10px; margin-top: 7px; font-size: 12px; color: #334155; line-height: 1.45; }
+    .more-info { border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 8px; background: #ffffff; overflow: hidden; }
+    .more-info summary { list-style: none; cursor: pointer; padding: 8px 10px; background: #f8fafc; font-size: 12px; font-weight: 700; color: #0369a1; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+    .more-info summary::-webkit-details-marker { display: none; }
+    .more-info summary::after { content: "▾"; font-size: 12px; color: #64748b; }
+    .more-info:not([open]) summary::after { content: "▸"; }
+    .more-info-body { padding: 8px 10px 10px; border-top: 1px solid #e2e8f0; }
+
   </style>
 </head>
 <body>
@@ -366,7 +401,7 @@
 
     <!-- TAB 1: WEEKLY MENU -->
     <div id="menuView">
-      <div id="familyPill" class="pill hidden">⚠️ Real tested online dishes — adapted to be <strong>100% egg-free &amp; nut-free</strong>, low-salt, and tuned for HbA1c, cholesterol &amp; BP.</div>
+      <div id="familyPill" class="pill hidden">⚠️ Cook-ready recipes — <strong>100% egg-free &amp; nut-free</strong>, low-salt, rapeseed oil, and tuned for HbA1c, cholesterol &amp; BP right inside the ingredients &amp; steps.</div>
       <div id="approvedBanner" class="approved-banner hidden">✅ <strong>Menu already approved</strong> — you can still add/remove dishes or extras and re-save anytime without duplicating history.</div>
       <div id="loadingBox" class="card status">⏳ Loading dishes…</div>
 
@@ -396,7 +431,7 @@
           </div>
 
           <!-- PART B: SINGLE MAIN GENERATE SECTION -->
-          <div class="section-hdr" style="margin-top:0;">Step 2: Generate Fresh Tested Dishes (On-Demand)</div>
+          <div class="section-hdr" style="margin-top:0;">Step 2: Generate Fresh Cook-Ready Dishes (Fast Parallel)</div>
 
           <div id="guestProfileWrap" class="hidden">
             <label class="field-lbl" for="guestProfile">Your Allergies, Diet &amp; Health Goals (Optional)</label>
@@ -440,6 +475,15 @@
           <div id="favList" class="fav-list"></div>
         </details>
 
+        <!-- DISH LIST BULK SELECT/UNSELECT BAR -->
+        <div id="dishBulkBar" class="bulk-bar hidden">
+          <span id="dishBulkLabel">Menu Dishes</span>
+          <div class="bulk-btns">
+            <button type="button" class="bulk-btn" onclick="toggleAllDishes(true)">☑ Select All</button>
+            <button type="button" class="bulk-btn" onclick="toggleAllDishes(false)">☐ Unselect All</button>
+          </div>
+        </div>
+
         <div id="recipeList"></div>
 
         <div class="sticky-bar" id="stickyPickBar">
@@ -453,11 +497,19 @@
       <div id="step2" class="hidden">
         <div class="card">
           <h3 style="margin:0 0 6px;">Step 2: Filter Out What's Already at Home</h3>
-          <p style="font-size:13px;color:#475569;margin:0 0 10px;">
-            Duplicates are combined and sorted by UK supermarket aisle with AI Tesco UK guide prices.<br>
-            <strong>Fresh items</strong> are pre-ticked — untick anything already in your fridge/freezer.<br>
-            <strong>Storecupboard &amp; Spices</strong> are unticked — tick only what you need to buy.
+          <p style="font-size:13px;color:#475569;margin:0 0 8px;">
+            Main + side-dish ingredients are combined and sorted by UK supermarket aisle with AI Tesco UK guide prices.<br>
+            <strong>Fresh items</strong> are pre-ticked; <strong>Storecupboard &amp; Spices</strong> are unticked.
           </p>
+
+          <div class="bulk-bar">
+            <span>Quick Select Ingredients:</span>
+            <div class="bulk-btns">
+              <button type="button" class="bulk-btn" onclick="toggleStep2Ingredients('all', true)">☑ Select All</button>
+              <button type="button" class="bulk-btn" onclick="toggleStep2Ingredients('all', false)">☐ Unselect All</button>
+            </div>
+          </div>
+
           <div id="freshIngredients"></div>
           <div id="pantryIngredients"></div>
 
@@ -487,7 +539,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: LIVE SHOPPING MODE (OFFLINE-RESILIENT + SMART PASTE + GUIDE COST) -->
+    <!-- TAB 2: LIVE SHOPPING MODE (OFFLINE-RESILIENT + SMART PASTE + BULK SELECT/CLEAR + GUIDE COST) -->
     <div id="shopView" class="hidden">
       <div id="shopOfflineBanner" class="offline-banner hidden">
         <span id="shopOfflineText">📡 Offline mode — changes saved locally &amp; will sync automatically.</span>
@@ -505,6 +557,16 @@
         <div class="progress-bar"><div id="shopProgressFill" class="progress-fill"></div></div>
         <div id="shopProgressText" style="font-size:12px;color:#0f766e;font-weight:700;"></div>
         <div id="shopCostBar" class="cost-bar hidden"></div>
+      </div>
+
+      <!-- BULK SELECT / UNSELECT / CLEAR WHOLE SHOPPING LIST -->
+      <div id="shopBulkBar" class="bulk-bar hidden">
+        <span>List Actions:</span>
+        <div class="bulk-btns">
+          <button type="button" class="bulk-btn" onclick="bulkToggleShop(true)">☑ Select All</button>
+          <button type="button" class="bulk-btn" onclick="bulkToggleShop(false)">☐ Unselect All</button>
+          <button type="button" class="bulk-btn danger" onclick="clearWholeShopList()">🗑️ Clear Whole List</button>
+        </div>
       </div>
 
       <!-- SMART QUICK-ADD (SINGLE ITEM OR MULTI-LINE COPY-PASTE) -->
@@ -559,8 +621,9 @@
 
   <div class="drawer-ftr">
     <div class="drawer-ftr-row">
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="selectAllBaseIngredients()">Select All</button>
       <button type="button" class="btn btn-secondary" style="flex:1;" onclick="clearPreferredIngredients()">Clear All</button>
-      <button type="button" class="btn btn-primary" style="flex:1.4;" onclick="closeIngredientDrawer()">✓ Apply &amp; Close</button>
+      <button type="button" class="btn btn-primary" style="flex:1.3;" onclick="closeIngredientDrawer()">✓ Apply</button>
     </div>
   </div>
 </aside>
@@ -581,18 +644,20 @@
 
       <label class="keep-toggle" style="margin-bottom:10px;">
         <input type="checkbox" id="scaleUpdatePlanCb" checked>
-        <span>Update this dish's ingredient quantities in my current menu &amp; shopping list</span>
+        <span>Auto-update this dish's ingredients, prep steps &amp; shopping list</span>
       </label>
 
       <button type="button" class="btn btn-primary" id="scaleRunBtn" onclick="runScaleRecipe()">✨ Scale &amp; Rewrite Full Recipe</button>
 
       <div id="scaleResultWrap" class="hidden" style="margin-top:14px;">
         <div id="scaleSummaryBox" class="approved-banner" style="margin-bottom:10px;"></div>
-        <div class="section-hdr">Scaled Ingredients</div>
+        <div id="scalePrereqBox" class="prereq-box hidden" style="margin-bottom:10px;"></div>
+        <div class="section-hdr">Scaled Ingredients (Main + Side)</div>
         <ul id="scaleIngList" class="modal-ing-list"></ul>
-        <div class="section-hdr">Step-by-Step Cooking Instructions</div>
+        <div class="section-hdr">Updated Preparation Steps</div>
         <ol id="scaleStepsList" class="modal-steps"></ol>
-        <div id="scaleTipsBox" class="hack" style="margin-top:8px;"></div>
+        <div id="scaleSideStepsWrap" class="side-box hidden"></div>
+        <div id="scaleTipsBox" class="store-box" style="margin-top:8px;"></div>
         <div class="row-2" style="margin-top:10px;">
           <button type="button" class="btn btn-secondary" style="margin-top:0;" onclick="copyScaledRecipe()">📋 Copy Recipe</button>
           <a id="scaleWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="margin-top:0;">💬 WhatsApp</a>
@@ -723,7 +788,7 @@
   let consolidatedItems = [];
   let activeShopData = null;
   let selectedBaseIngredients = [];
-  let baseMode = 'surprise'; // strict either/or: 'surprise' | 'pick'
+  let baseMode = 'surprise';
   let desktopDrawerDismissed = false;
   let savedFavourites = [];
   let activeScaleRecipeId = null;
@@ -851,6 +916,8 @@
     if (isNaN(n) || n <= 0) return '';
     return '~£' + n.toFixed(2);
   }
+
+  /* ===================== AUTH & SESSION ===================== */
 
   function doApprovedLogin() {
     const name = document.getElementById('loginName').value.trim();
@@ -1016,6 +1083,7 @@
     document.getElementById('customIngInput').value = '';
 
     document.getElementById('recipeList').innerHTML = '';
+    document.getElementById('dishBulkBar').classList.add('hidden');
     document.getElementById('freshIngredients').innerHTML = '';
     document.getElementById('pantryIngredients').innerHTML = '';
     document.getElementById('plainListBox').innerText = '';
@@ -1025,6 +1093,7 @@
     document.getElementById('shopProgressText').innerText = '';
     document.getElementById('shopProgressFill').style.width = '0%';
     document.getElementById('shopCostBar').classList.add('hidden');
+    document.getElementById('shopBulkBar').classList.add('hidden');
     document.getElementById('shopWaBtn').classList.add('hidden');
     document.getElementById('approvedBanner').classList.add('hidden');
     document.getElementById('regionLockBanner').classList.add('hidden');
@@ -1174,10 +1243,14 @@
             <span class="drawer-cat-count ${catSelected ? '' : 'hidden'}" id="catCount_${esc(cat.id)}">${catSelected}</span>
           </summary>
           ${cat.note ? `<div class="drawer-cat-note">${esc(cat.note)}</div>` : ''}
+          <div class="drawer-cat-bar">
+            <button type="button" class="drawer-mini-btn" onclick="toggleDrawerCategory('${esc(cat.id)}', true)">Select All</button>
+            <button type="button" class="drawer-mini-btn" onclick="toggleDrawerCategory('${esc(cat.id)}', false)">Unselect</button>
+          </div>
           <div class="drawer-grid">
             ${cat.items.map(item => `
               <label class="drawer-opt" data-opt-label="${esc(item.toLowerCase())}">
-                <input type="checkbox" class="base-ing-cb" value="${esc(item)}" ${selLower.has(item.toLowerCase()) ? 'checked' : ''} onchange="onToggleBaseIngredient(this)">
+                <input type="checkbox" class="base-ing-cb" data-cat="${esc(cat.id)}" value="${esc(item)}" ${selLower.has(item.toLowerCase()) ? 'checked' : ''} onchange="onToggleBaseIngredient(this)">
                 <span>${esc(item)}</span>
               </label>
             `).join('')}
@@ -1185,6 +1258,30 @@
         </details>`;
     }).join('');
     document.getElementById('drawerCategories').innerHTML = html;
+  }
+
+  function toggleDrawerCategory(catId, shouldSelect) {
+    baseMode = 'pick';
+    document.querySelectorAll(`.base-ing-cb[data-cat="${catId}"]`).forEach(cb => {
+      const val = String(cb.value || '').trim();
+      cb.checked = !!shouldSelect;
+      const idx = selectedBaseIngredients.findIndex(x => x.toLowerCase() === val.toLowerCase());
+      if (shouldSelect && idx === -1) selectedBaseIngredients.push(val);
+      if (!shouldSelect && idx !== -1) selectedBaseIngredients.splice(idx, 1);
+    });
+    syncSelectedIngredientUI();
+  }
+
+  function selectAllBaseIngredients() {
+    baseMode = 'pick';
+    document.querySelectorAll('.base-ing-cb').forEach(cb => {
+      const val = String(cb.value || '').trim();
+      cb.checked = true;
+      if (!selectedBaseIngredients.some(x => x.toLowerCase() === val.toLowerCase())) {
+        selectedBaseIngredients.push(val);
+      }
+    });
+    syncSelectedIngredientUI();
   }
 
   function filterIngredientDrawer() {
@@ -1451,7 +1548,7 @@
     });
   }
 
-  /* ===================== HEALTH BATTERY RENDERER ===================== */
+  /* ===================== HEALTH BATTERY RENDERER (INSIDE COLLAPSED MORE INFO) ===================== */
 
   function scoreColorClass(score) {
     const n = Number(score) || 0;
@@ -1525,7 +1622,7 @@
     if (el) el.classList.toggle('open');
   }
 
-  /* ===================== SCALE & COOK MODAL ===================== */
+  /* ===================== SCALE & COOK MODAL (AUTO-UPDATES PREP STEPS) ===================== */
 
   function openScaleModal(recipeId) {
     if (!currentPlan || !Array.isArray(currentPlan.recipes)) return;
@@ -1568,7 +1665,7 @@
 
     const btn = document.getElementById('scaleRunBtn');
     btn.disabled = true;
-    btn.innerText = '⏳ Rewriting scaled recipe & steps… (5–12s)';
+    btn.innerText = '⏳ Scaling ingredients & updating prep steps… (4–10s)';
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -1578,6 +1675,14 @@
         if (rec && res && res.scaledRecipe) {
           if (updateInPlan) {
             rec.ingredients = res.scaledRecipe.ingredients;
+            rec.prerequisites = res.scaledRecipe.prerequisites || [];
+            rec.prepSteps = res.scaledRecipe.steps || [];
+            if (rec.recommendedSide && Array.isArray(res.scaledRecipe.sidePrepSteps) && res.scaledRecipe.sidePrepSteps.length) {
+              rec.recommendedSide.prepSteps = res.scaledRecipe.sidePrepSteps;
+            }
+            if (res.scaledRecipe.storageRule) rec.storageRule = res.scaledRecipe.storageRule;
+            if (res.scaledRecipe.reheatTip) rec.reheatTip = res.scaledRecipe.reheatTip;
+            if (res.scaledRecipe.plateSplit) rec.plateSplit = res.scaledRecipe.plateSplit;
             rec.scaledRecipe = res.scaledRecipe;
             rec.scaledLabel = res.scaledRecipe.scaledLabel || ('Scaled: ' + target);
             renderPlan(currentPlan);
@@ -1598,29 +1703,47 @@
     document.getElementById('scaleSummaryBox').innerHTML =
       `✅ <strong>${esc(scaled.scaledLabel || 'Scaled Recipe')}</strong><br>${esc(scaled.scaleSummary || '')}${scaled.servingsNote ? '<br><em>' + esc(scaled.servingsNote) + '</em>' : ''}`;
 
+    const prereqs = Array.isArray(scaled.prerequisites) ? scaled.prerequisites.filter(Boolean) : [];
+    const prereqBox = document.getElementById('scalePrereqBox');
+    if (prereqs.length) {
+      prereqBox.classList.remove('hidden');
+      prereqBox.innerHTML = `<strong>⏰ Advance Prep / Prerequisites:</strong><ul>${prereqs.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
+    } else {
+      prereqBox.classList.add('hidden');
+    }
+
     const ings = Array.isArray(scaled.ingredients) ? scaled.ingredients : [];
     document.getElementById('scaleIngList').innerHTML = ings.map(i =>
-      `<li><span><strong>${esc(i.item)}</strong></span><span>${esc(i.qty || '')}${i.estPriceGbp ? ' <span class="price-tag">' + esc(formatGbp(i.estPriceGbp)) + '</span>' : ''}</span></li>`
+      `<li><span><strong>${esc(i.item)}</strong>${i.isSide ? '<span class="side-pill">side</span>' : ''}</span><span>${esc(i.qty || '')}${i.estPriceGbp ? ' <span class="price-tag">' + esc(formatGbp(i.estPriceGbp)) + '</span>' : ''}</span></li>`
     ).join('');
 
     const steps = Array.isArray(scaled.steps) ? scaled.steps : [];
     document.getElementById('scaleStepsList').innerHTML = steps.map(s => `<li>${esc(s)}</li>`).join('');
 
+    const sideSteps = Array.isArray(scaled.sidePrepSteps) ? scaled.sidePrepSteps.filter(Boolean) : [];
+    const sideWrap = document.getElementById('scaleSideStepsWrap');
+    if (sideSteps.length) {
+      sideWrap.classList.remove('hidden');
+      sideWrap.innerHTML = `<strong>🍚 Side Dish Preparation:</strong><ol>${sideSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
+    } else {
+      sideWrap.classList.add('hidden');
+    }
+
     const tips = [];
-    if (scaled.plateSplit) tips.push(`<strong>Plate split:</strong> ${esc(scaled.plateSplit)}`);
-    if (scaled.storageRule) tips.push(`<strong>Storage:</strong> ${esc(scaled.storageRule)}`);
-    if (scaled.reheatTip) tips.push(`<strong>Reheat:</strong> ${esc(scaled.reheatTip)}`);
+    if (scaled.storageRule) tips.push(`<strong>❄️ Storage:</strong> ${esc(scaled.storageRule)}`);
+    if (scaled.reheatTip) tips.push(`<strong>🔥 Reheat:</strong> ${esc(scaled.reheatTip)}`);
+    if (scaled.plateSplit) tips.push(`<strong>🍽️ Plate split:</strong> ${esc(scaled.plateSplit)}`);
     document.getElementById('scaleTipsBox').innerHTML = tips.join('<br>');
 
     const plain = [
       `🍳 *${dishTitle}* (${scaled.scaledLabel || scaled.targetScale || 'Scaled'})`,
       scaled.scaleSummary || '',
-      '',
-      '*Ingredients:*',
+      prereqs.length ? '\n*Advance Prep:*\n' + prereqs.map(p => `• ${p}`).join('\n') : '',
+      '\n*Ingredients:*',
       ...ings.map(i => `• ${i.item}${i.qty ? ' — ' + i.qty : ''}`),
-      '',
-      '*Steps:*',
-      ...steps.map((s, idx) => `${idx + 1}. ${s}`)
+      '\n*Steps:*',
+      ...steps.map((s, idx) => `${idx + 1}. ${s}`),
+      sideSteps.length ? '\n*Side Dish Prep:*\n' + sideSteps.map((s, idx) => `${idx + 1}. ${s}`).join('\n') : ''
     ].filter(Boolean).join('\n');
     lastScaledPlainText = plain;
     document.getElementById('scaleWaBtn').href = buildWaUrl(plain);
@@ -1728,6 +1851,11 @@
     document.getElementById('loadingBox').innerText = '❌ Error: ' + (err.message || err);
   }
 
+  function toggleAllDishes(shouldSelect) {
+    document.querySelectorAll('.recipe-cb').forEach(cb => { cb.checked = !!shouldSelect; });
+    updatePickCount();
+  }
+
   function renderPlan(plan) {
     document.getElementById('loadingBox').classList.add('hidden');
     document.getElementById('step1').classList.remove('hidden');
@@ -1735,9 +1863,10 @@
     document.getElementById('step3').classList.add('hidden');
     updateDrawerLayout();
 
-    if (!plan || plan.empty) {
+    if (!plan || plan.empty || !Array.isArray(plan.recipes) || !plan.recipes.length) {
       currentPlan = null;
       document.getElementById('approvedBanner').classList.add('hidden');
+      document.getElementById('dishBulkBar').classList.add('hidden');
       document.getElementById('extraItems').value = '';
       document.getElementById('heroSub').innerText = activeRole === 'guest'
         ? 'Choose Surprise Me or Pick Base Ingredients above, then tap Generate.'
@@ -1752,6 +1881,9 @@
 
     const isApproved = String(plan.status || '').indexOf('Approved') === 0;
     document.getElementById('approvedBanner').classList.toggle('hidden', !isApproved);
+
+    document.getElementById('dishBulkBar').classList.remove('hidden');
+    document.getElementById('dishBulkLabel').innerText = `${plan.recipes.length} Dishes Ready:`;
 
     document.getElementById('extraItems').value = plan.extraItemsRaw || '';
 
@@ -1777,11 +1909,6 @@
       html += dishes.map(r => {
         const src = r.sourceRecipe || {};
         const safeUrl = makeSafeUrl(src.url, `${src.dishName || r.title} ${src.siteName || ''} recipe`);
-        const adapts = Array.isArray(r.adaptations) ? r.adaptations : [];
-        const impacts = (r.healthScore && Array.isArray(r.healthScore.adaptationImpacts)) ? r.healthScore.adaptationImpacts : [];
-        const adaptHtml = impacts.length
-          ? impacts.map(im => `<li>${esc(im.change)}${im.delta ? `<span class="delta-pill">${esc(im.delta)}</span>` : ''}</li>`).join('')
-          : adapts.map(a => `<li>${esc(a)}</li>`).join('');
         const baseList = Array.isArray(r.baseIngredients) ? r.baseIngredients : [];
         const baseHtml = baseList.length
           ? `<div class="base-tags">${baseList.map(b => `<span class="base-tag">${esc(b)}</span>`).join('')}</div>`
@@ -1789,7 +1916,75 @@
         const isKept = keptSet.has(r.id) || r.isKept;
         const isChecked = isKept || approvedSet.has(r.id);
         const isFav = isDishFavourited(r.title);
+
+        // 1. Complete adapted ingredients (main + side)
+        const ings = Array.isArray(r.ingredients) ? r.ingredients : [];
+        const ingsHtml = ings.length
+          ? `<div class="cook-block">
+               <div class="cook-block-hdr">🧾 Ingredients (${ings.length} — Health &amp; Allergen Adapted)</div>
+               <ul class="ing-grid">${ings.map(i =>
+                 `<li><span>${esc(i.item)}${i.isSide ? '<span class="side-pill">side</span>' : ''}</span><span class="ig-qty">${esc(i.qty || '')}</span></li>`
+               ).join('')}</ul>
+             </div>`
+          : '';
+
+        // 2. Prerequisites (soaking, marinating, advance prep)
+        const prereqs = Array.isArray(r.prerequisites) ? r.prerequisites.filter(Boolean) : [];
+        const prereqHtml = prereqs.length
+          ? `<div class="prereq-box"><strong>⏰ Advance Prep / Prerequisites:</strong><ul>${prereqs.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`
+          : '';
+
+        // 3. Detailed preparation steps (auto-updated by Scale & Cook)
+        const prepSteps = (Array.isArray(r.prepSteps) && r.prepSteps.length)
+          ? r.prepSteps
+          : (r.scaledRecipe && Array.isArray(r.scaledRecipe.steps) ? r.scaledRecipe.steps : []);
+        const prepHtml = prepSteps.length
+          ? `<div class="cook-block">
+               <div class="cook-block-hdr">🍳 Preparation Steps</div>
+               <ol class="prep-list">${prepSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+             </div>`
+          : (r.appliancePlan ? `<div class="appl"><strong>⚙️ Cooking Method:</strong> ${esc(r.appliancePlan)}</div>` : '');
+
+        // 4. Side dish with its own preparation instructions
+        const side = r.recommendedSide || null;
+        const sideSteps = (side && Array.isArray(side.prepSteps)) ? side.prepSteps.filter(Boolean) : [];
+        const sideHtml = (side && side.name)
+          ? `<div class="side-box">
+               <strong>🍚 Side Dish: ${esc(side.name)}</strong>${side.whyBest ? ' — ' + esc(side.whyBest) : ''}
+               ${sideSteps.length ? `<ol>${sideSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+               ${side.prepAndStorage ? `<div><em>Side Storage:</em> ${esc(side.prepAndStorage)}</div>` : ''}
+             </div>`
+          : '';
+
+        // 5. Storage & Reheating (fridge/freezer, microwave, air fryer)
+        const storeHtml = (r.storageRule || r.reheatTip)
+          ? `<div class="store-box">
+               ${r.storageRule ? `<div><strong>❄️ Storage:</strong> ${esc(r.storageRule)}</div>` : ''}
+               ${r.reheatTip ? `<div><strong>🔥 Reheat:</strong> ${esc(r.reheatTip)}</div>` : ''}
+             </div>`
+          : '';
+
+        // 6. Collapsed "More Info" (Health Score, General Notes & Adaptations, Plate Split, Original Recipe Link)
+        const adapts = Array.isArray(r.adaptations) ? r.adaptations : [];
+        const impacts = (r.healthScore && Array.isArray(r.healthScore.adaptationImpacts)) ? r.healthScore.adaptationImpacts : [];
+        const adaptHtml = impacts.length
+          ? impacts.map(im => `<li>${esc(im.change)}${im.delta ? `<span class="delta-pill">${esc(im.delta)}</span>` : ''}</li>`).join('')
+          : adapts.map(a => `<li>${esc(a)}</li>`).join('');
         const healthHtml = renderHealthBatteryHtml(r.healthScore, r.id);
+        const hsVal = (r.healthScore && r.healthScore.adaptedScore) ? `🔋 ${r.healthScore.adaptedScore}% • ` : '';
+
+        const moreInfoHtml = `
+          <details class="more-info">
+            <summary><span>ℹ️ More Info: ${esc(hsVal)}Health Score, Adaptations &amp; Original Recipe</span></summary>
+            <div class="more-info-body">
+              ${healthHtml}
+              <div class="sources">
+                <a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(src.dishName || r.title)} (${esc(src.siteName || 'Recipe')}) ↗</a>
+              </div>
+              ${adaptHtml ? `<div class="hack"><strong>Notes &amp; Adaptations:</strong><ul>${adaptHtml}</ul></div>` : ''}
+              ${r.plateSplit ? `<div class="appl"><strong>👨‍👩‍👧‍👦 Plate Split:</strong> ${esc(r.plateSplit)}</div>` : ''}
+            </div>
+          </details>`;
 
         return `
           <div class="card">
@@ -1807,13 +2002,12 @@
                 <button type="button" class="mini-btn fav-toggle-btn ${isFav ? 'fav-active' : ''}" data-title="${esc(r.title)}" onclick="toggleFavourite('${esc(r.id)}')">${isFav ? '★ Saved' : '☆ Save'}</button>
                 <button type="button" class="mini-btn scale-btn" onclick="openScaleModal('${esc(r.id)}')">${r.scaledRecipe ? '⚖️ View / Re-Scale' : '⚖️ Scale &amp; Cook'}</button>
               </div>
-              ${healthHtml}
-              <div class="sources">
-                <a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(src.dishName || r.title)} (${esc(src.siteName || 'Recipe')}) ↗</a>
-              </div>
-              ${adaptHtml ? `<div class="hack"><strong>Notes &amp; Adaptations:</strong><ul>${adaptHtml}</ul></div>` : ''}
-              ${r.appliancePlan ? `<div class="appl"><strong>⚙️ Cooking Method:</strong> ${esc(r.appliancePlan)}</div>` : ''}
-              ${r.recommendedSide && r.recommendedSide.name ? `<div style="font-size:12px;color:#115e59;background:#f0fdfa;border:1px solid #99f6e4;padding:7px 9px;border-radius:6px;margin-top:6px;"><strong>🍚 Side: ${esc(r.recommendedSide.name)}</strong>${r.recommendedSide.whyBest ? ' — ' + esc(r.recommendedSide.whyBest) : ''}${r.recommendedSide.prepAndStorage ? '<br><em>Prep/Store:</em> ' + esc(r.recommendedSide.prepAndStorage) : ''}</div>` : ''}
+              ${ingsHtml}
+              ${prereqHtml}
+              ${prepHtml}
+              ${sideHtml}
+              ${storeHtml}
+              ${moreInfoHtml}
             </div>
           </div>`;
       }).join('');
@@ -1871,7 +2065,7 @@
     const totalVisible = document.querySelectorAll('.recipe-cb').length;
     const noteHasCount = /\b\d{1,2}\b/.test(note);
     if (keepLiked && totalVisible > 0 && selectedIds.length >= totalVisible && !countVal && !noteHasCount) {
-      alert('All dishes are currently ticked to keep. Untick the ones you want replaced, uncheck "Keep selected", or choose a dish count to add extra dishes.');
+      alert('All dishes are currently ticked to keep. Tap "Unselect All" or untick dishes to replace, uncheck "Keep selected", or pick a dish count to add more.');
       return;
     }
 
@@ -1883,9 +2077,9 @@
     btn.disabled = true;
     let elapsed = 0;
     const baseLabel = keepLiked
-      ? `⏳ Keeping ${selectedIds.length} & generating fresh unchecked dishes`
-      : '⏳ Generating brand new dishes with fresh base ingredients';
-    btn.innerText = `${baseLabel}… 0s (usually 20–45s)`;
+      ? `⚡ Keeping ${selectedIds.length} & generating fresh dishes`
+      : '⚡ Generating cook-ready dishes in parallel';
+    btn.innerText = `${baseLabel}… 0s (usually 8–18s)`;
 
     const genTimer = setInterval(function() {
       elapsed += 1;
@@ -1929,7 +2123,7 @@
 
     const btn = document.getElementById('nextStepBtn');
     btn.disabled = true;
-    btn.innerText = '⏳ Merging quantities & sorting aisles…';
+    btn.innerText = '⏳ Merging main & side ingredients…';
 
     google.script.run
       .withSuccessHandler(function(items) {
@@ -1941,12 +2135,12 @@
         const pantry = consolidatedItems.filter(i => i.isPantry);
 
         document.getElementById('freshIngredients').innerHTML =
-          `<div class="section-hdr">🥬 Fresh &amp; Weekly Items (Untick if Already at Home)</div>` +
-          renderGroupedIngredients(fresh, true);
+          `<div class="sec-row"><div class="section-hdr">🥬 Fresh &amp; Weekly Items (Untick if Already at Home)</div><div class="bulk-btns"><button type="button" class="bulk-btn" onclick="toggleStep2Ingredients('fresh', true)">All</button><button type="button" class="bulk-btn" onclick="toggleStep2Ingredients('fresh', false)">None</button></div></div>` +
+          renderGroupedIngredients(fresh, true, 'fresh');
 
         document.getElementById('pantryIngredients').innerHTML =
-          `<div class="section-hdr">🧂 Storecupboard, Spices &amp; Oils (Tick Only if Running Low)</div>` +
-          renderGroupedIngredients(pantry, false);
+          `<div class="sec-row"><div class="section-hdr">🧂 Storecupboard, Spices &amp; Oils (Tick if Running Low)</div><div class="bulk-btns"><button type="button" class="bulk-btn" onclick="toggleStep2Ingredients('pantry', true)">All</button><button type="button" class="bulk-btn" onclick="toggleStep2Ingredients('pantry', false)">None</button></div></div>` +
+          renderGroupedIngredients(pantry, false, 'pantry');
 
         document.getElementById('ingDrawer').classList.remove('open');
         document.getElementById('step1').classList.add('hidden');
@@ -1962,7 +2156,12 @@
       .prepareConsolidatedIngredients(activeAuth, currentPlan.planId, selectedIds);
   }
 
-  function renderGroupedIngredients(list, checkedByDefault) {
+  function toggleStep2Ingredients(group, shouldSelect) {
+    const sel = group === 'all' ? '.buy-cb' : `.buy-cb[data-group="${group}"]`;
+    document.querySelectorAll(sel).forEach(cb => { cb.checked = !!shouldSelect; });
+  }
+
+  function renderGroupedIngredients(list, checkedByDefault, groupTag) {
     if (!list.length) return '<div style="font-size:13px;color:#64748b;padding:4px 0;">None</div>';
     const grouped = {};
     list.forEach(i => {
@@ -1974,7 +2173,7 @@
       `<div class="aisle-hdr">${esc(aisle)}</div>` +
       grouped[aisle].map(i => `
         <label class="ing-item">
-          <input type="checkbox" class="buy-cb" data-idx="${i.idx}" ${checkedByDefault ? 'checked' : ''}>
+          <input type="checkbox" class="buy-cb" data-group="${esc(groupTag)}" data-idx="${i.idx}" ${checkedByDefault ? 'checked' : ''}>
           <span>${esc(i.item)}</span>
           <span class="ing-qty">${esc(i.qty)}${i.estPriceGbp ? `<span class="price-tag">${esc(formatGbp(i.estPriceGbp))}</span>` : ''}</span>
         </label>`).join('')
@@ -2167,6 +2366,50 @@
       .getShoppingList(activeAuth);
   }
 
+  function bulkToggleShop(isChecked) {
+    if (!activeShopData || !Array.isArray(activeShopData.items) || !activeShopData.items.length) return;
+    activeShopData.items.forEach(i => { i.checked = !!isChecked; });
+    saveCachedShopData(activeShopData);
+    renderShoppingList(activeShopData);
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      enqueueOfflineMutation({ type: 'toggleAll', checked: !!isChecked });
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function(updatedData) {
+        saveCachedShopData(updatedData);
+        renderShoppingList(updatedData);
+      })
+      .withFailureHandler(function() {
+        enqueueOfflineMutation({ type: 'toggleAll', checked: !!isChecked });
+      })
+      .bulkToggleShoppingList(activeAuth, !!isChecked);
+  }
+
+  function clearWholeShopList() {
+    if (!activeShopData || !Array.isArray(activeShopData.items) || !activeShopData.items.length) return;
+    if (!confirm(`Clear all ${activeShopData.items.length} items from your shopping list so you can start fresh?`)) return;
+
+    const emptyData = { empty: true, role: activeRole || 'approved', items: [] };
+    saveCachedShopData(emptyData);
+    renderShoppingList(emptyData);
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      enqueueOfflineMutation({ type: 'clear' });
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function(updatedData) {
+        saveCachedShopData(updatedData);
+        renderShoppingList(updatedData);
+      })
+      .withFailureHandler(function() {
+        enqueueOfflineMutation({ type: 'clear' });
+      })
+      .clearShoppingList(activeAuth);
+  }
+
   function autoResizeQuickAdd(el) {
     el.style.height = 'auto';
     el.style.height = Math.min(120, Math.max(40, el.scrollHeight)) + 'px';
@@ -2289,20 +2532,23 @@
     const container = document.getElementById('shopListContainer');
     const waBtn = document.getElementById('shopWaBtn');
     const costBar = document.getElementById('shopCostBar');
+    const bulkBar = document.getElementById('shopBulkBar');
 
     if (!data || data.empty || !data.items.length) {
       document.getElementById('shopMeta').innerText = 'No active shopping list yet.';
       document.getElementById('shopProgressText').innerText = '';
       document.getElementById('shopProgressFill').style.width = '0%';
       costBar.classList.add('hidden');
+      bulkBar.classList.add('hidden');
       container.className = 'card status';
-      container.innerHTML = 'Approve your dishes on the <strong>Weekly Menu</strong> tab — or add/paste items directly above.';
+      container.innerHTML = 'Approve your dishes on the <strong>Weekly Menu</strong> tab — or paste items directly above.';
       waBtn.classList.add('hidden');
       return;
     }
 
     const tabLabel = data.role === 'guest' ? 'Guest Sandbox' : 'Family Shopping List';
     document.getElementById('shopMeta').innerText = `Created ${data.created} • ${tabLabel}`;
+    bulkBar.classList.remove('hidden');
 
     const grouped = {};
     data.items.forEach(item => {
