@@ -343,6 +343,26 @@
     .more-info:not([open]) summary::after { content: "▸"; }
     .more-info-body { padding: 8px 10px 10px; border-top: 1px solid #e2e8f0; }
 
+  
+    /* ===================== V3.1 EXHAUSTIVE 2-COL INGREDIENTS, SWAPS & PERF PILL ===================== */
+    .perf-pill { display: inline-block; margin-top: 6px; background: #1e293b; border: 1px solid #334155; color: #93c5fd; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+    .ing-grid-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; list-style: none; padding: 0; margin: 0; font-size: 12px; }
+    @media (max-width: 390px) { .ing-grid-2col { grid-template-columns: 1fr; } }
+    .ing-grid-2col li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; border-bottom: 1px dotted #cbd5e1; padding: 3px 0; min-width: 0; }
+    .ing-grid-2col .ig-name { overflow-wrap: anywhere; color: #0f172a; }
+    .ing-grid-2col .ig-qty { color: #0f766e; font-weight: 700; white-space: nowrap; flex-shrink: 0; font-size: 11.5px; }
+    .read-more-btn { margin-top: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #0369a1; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .read-more-btn:hover { background: #eff6ff; }
+    .side-ing-box { background: #ffffff; border: 1px solid #99f6e4; border-radius: 7px; padding: 6px 8px; margin: 6px 0; }
+    .side-ing-hdr { font-size: 11px; font-weight: 800; color: #0f766e; text-transform: uppercase; margin-bottom: 4px; }
+    .swap-section { margin-top: 8px; padding-top: 7px; border-top: 1px dashed #cbd5e1; }
+    .swap-hdr { font-size: 11.5px; font-weight: 800; color: #0f172a; margin-bottom: 5px; }
+    .swap-row { background: #fffbeb; border: 1px solid #fde68a; border-radius: 7px; padding: 6px 8px; margin-bottom: 5px; font-size: 11.5px; color: #334155; line-height: 1.4; }
+    .swap-orig { color: #991b1b; text-decoration: line-through; font-weight: 600; }
+    .swap-act { color: #065f46; font-weight: 700; }
+    .swap-pts { display: inline-block; background: #dcfce7; color: #166534; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px; margin-left: 4px; }
+    .swap-ben { color: #475569; font-size: 11px; margin-top: 2px; }
+
   </style>
 </head>
 <body>
@@ -385,6 +405,7 @@
         <div>
           <h1 id="heroTitle">🍽️ CurryCart Meal &amp; Shopping Planner</h1>
           <p id="heroSub">Loading your planner…</p>
+          <div id="perfPill" class="perf-pill hidden"></div>
         </div>
         <button class="logout-btn" onclick="signOut()">Switch User</button>
       </div>
@@ -652,7 +673,7 @@
       <div id="scaleResultWrap" class="hidden" style="margin-top:14px;">
         <div id="scaleSummaryBox" class="approved-banner" style="margin-bottom:10px;"></div>
         <div id="scalePrereqBox" class="prereq-box hidden" style="margin-bottom:10px;"></div>
-        <div class="section-hdr">Scaled Ingredients (Main + Side)</div>
+        <div class="section-hdr">Scaled Main Ingredients</div>
         <ul id="scaleIngList" class="modal-ing-list"></ul>
         <div class="section-hdr">Updated Preparation Steps</div>
         <ol id="scaleStepsList" class="modal-steps"></ol>
@@ -671,7 +692,7 @@
   /* ===================== CONFIGURATION (YOUR APPS SCRIPT /exec URL) ===================== */
   const API_URL = 'https://script.google.com/macros/s/AKfycbyo2ThQUjBGH8zM6RD_dw_zJ9wknVK6tkwpIIWdLOF7ps-7mKv622wEKozxShYUw0lG/exec';
 
-  /* ===================== APPS SCRIPT FETCH BRIDGE (CORS-SAFE) ===================== */
+  /* ===================== APPS SCRIPT FETCH BRIDGE (CORS-SAFE + NO-STORE) ===================== */
   function createGasRunner(okCb, errCb) {
     return new Proxy({}, {
       get: function(_, prop) {
@@ -691,6 +712,7 @@
           fetch(API_URL, {
             method: 'POST',
             redirect: 'follow',
+            cache: 'no-store',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ fn: String(prop), args: args })
           })
@@ -727,9 +749,18 @@
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 
+  // Register Service Worker with updateViaCache:'none' and auto-refresh once when a newer SW activates
   if ('serviceWorker' in navigator) {
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function() {
+      if (swReloaded) return;
+      swReloaded = true;
+      window.location.reload();
+    });
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js').catch(function() {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(function(reg) { reg.update().catch(function() {}); })
+        .catch(function() {});
     });
   }
 
@@ -909,6 +940,48 @@
 
   function buildWaUrl(text) {
     return buildHost(['wa', 'me']) + '/?text=' + strictEncode(text);
+  }
+
+
+  function cleanPrereqs(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .map(s => String(s || '').trim())
+      .filter(s => s && !/^(none|n\/?a|nil|nothing|no\s+advance\s+prep|no\s+prerequisites?|none\s+required|none\s+needed|not\s+required|not\s+applicable)[\s.!]*$/i.test(s));
+  }
+
+  function toggleIngExpand(btnEl, boxId) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    const expanded = btnEl.getAttribute('data-expanded') === '1';
+    box.querySelectorAll('.ing-extra').forEach(el => el.classList.toggle('hidden', expanded));
+    btnEl.setAttribute('data-expanded', expanded ? '0' : '1');
+    const total = btnEl.getAttribute('data-total') || '';
+    btnEl.innerText = expanded ? `+ Show all ${total} ingredients ▾` : '− Show fewer ▴';
+  }
+
+  function renderTwoColIngList(ings, boxId, collapseAfter) {
+    if (!Array.isArray(ings) || !ings.length) return '';
+    const limit = Number(collapseAfter) || 8;
+    const hasMore = ings.length > limit;
+    const itemsHtml = ings.map((i, idx) => {
+      const extraCls = (hasMore && idx >= limit) ? ' class="ing-extra hidden"' : '';
+      return `<li${extraCls}><span class="ig-name">${esc(i.item)}</span><span class="ig-qty">${esc(i.qty || '')}</span></li>`;
+    }).join('');
+    const btnHtml = hasMore
+      ? `<button type="button" class="read-more-btn" data-expanded="0" data-total="${ings.length}" onclick="toggleIngExpand(this, '${esc(boxId)}')">+ Show all ${ings.length} ingredients ▾</button>`
+      : '';
+    return `<ul class="ing-grid-2col" id="${esc(boxId)}">${itemsHtml}</ul>${btnHtml}`;
+  }
+
+  function formatPerfBadge(perf) {
+    if (!perf || !perf.totalMs) return '';
+    const sec = (Number(perf.totalMs) / 1000).toFixed(1);
+    const parts = [`⚡ ${sec}s`];
+    if (perf.dishCount) parts.push(`${perf.dishCount} dish${perf.dishCount === 1 ? '' : 'es'}`);
+    if (perf.batches && perf.batches > 1) parts.push(`${perf.batches} parallel batches`);
+    if (perf.modelUsed) parts.push(perf.modelUsed);
+    return parts.join(' • ');
   }
 
   function formatGbp(val) {
@@ -1098,6 +1171,7 @@
     document.getElementById('approvedBanner').classList.add('hidden');
     document.getElementById('regionLockBanner').classList.add('hidden');
     document.getElementById('favCard').classList.add('hidden');
+    document.getElementById('perfPill').classList.add('hidden');
 
     document.getElementById('tabMenuBtn').classList.add('active');
     document.getElementById('tabShopBtn').classList.remove('active');
@@ -1557,25 +1631,29 @@
     return 'batt-red';
   }
 
-  function renderHealthBatteryHtml(hs, recipeId) {
-    if (!hs || typeof hs !== 'object') return '';
-    const adapted = Math.max(0, Math.min(100, Number(hs.adaptedScore) || 0));
-    const orig = Number(hs.originalScore) || 0;
-    if (!adapted) return '';
+  function renderHealthBatteryHtml(hs, recipeId, fallbackAdapts) {
+    const hasHs = hs && typeof hs === 'object' && Number(hs.adaptedScore) > 0;
+    const adapts = Array.isArray(fallbackAdapts) ? fallbackAdapts.filter(Boolean) : [];
+    const swaps = (hs && Array.isArray(hs.swaps) && hs.swaps.length) ? hs.swaps : [];
+    const legacyImpacts = (hs && Array.isArray(hs.adaptationImpacts) && hs.adaptationImpacts.length) ? hs.adaptationImpacts : [];
 
+    if (!hasHs && !swaps.length && !legacyImpacts.length && !adapts.length) return '';
+
+    const adapted = hasHs ? Math.max(0, Math.min(100, Number(hs.adaptedScore) || 0)) : 0;
+    const orig = hasHs ? (Number(hs.originalScore) || 0) : 0;
     const colCls = scoreColorClass(adapted);
     const scoreTxt = (orig && orig !== adapted)
-      ? `${orig}% → ${adapted}%`
+      ? `${orig}% → ${adapted}% (+${adapted - orig} pts from swaps)`
       : `${adapted}%`;
 
     let kcalTxt = '';
-    if (hs.estKcalPerServing) {
+    if (hs && hs.estKcalPerServing) {
       kcalTxt = (hs.originalKcalPerServing && Number(hs.originalKcalPerServing) !== Number(hs.estKcalPerServing))
         ? `~${hs.originalKcalPerServing} → ${hs.estKcalPerServing} kcal/srv`
         : `~${hs.estKcalPerServing} kcal/srv`;
     }
 
-    const goals = Array.isArray(hs.goals) ? hs.goals.slice(0, 3) : [];
+    const goals = (hs && Array.isArray(hs.goals)) ? hs.goals.slice(0, 3) : [];
     const goalsHtml = goals.length
       ? `<div class="goal-bars">${goals.map(g => {
           const gs = Math.max(0, Math.min(100, Number(g.score) || 0));
@@ -1586,10 +1664,35 @@
         }).join('')}</div>`
       : '';
 
-    const contribs = Array.isArray(hs.ingredientContributions) ? hs.ingredientContributions : [];
+    let swapsHtml = '';
+    if (swaps.length) {
+      swapsHtml = `<div class="swap-section">
+        <div class="swap-hdr">🔄 What Changed From Original Recipe (Why Score Improved):</div>
+        ${swaps.map(sw => `
+          <div class="swap-row">
+            <div><span class="swap-orig">${esc(sw.original || '')}</span> → <span class="swap-act">${esc(sw.action || '')}</span>${sw.scoreGain ? `<span class="swap-pts">${esc(sw.scoreGain)}</span>` : ''}</div>
+            ${sw.benefit ? `<div class="swap-ben">${esc(sw.benefit)}</div>` : ''}
+          </div>`).join('')}
+      </div>`;
+    } else if (legacyImpacts.length) {
+      swapsHtml = `<div class="swap-section">
+        <div class="swap-hdr">🔄 Recipe Adaptations Applied:</div>
+        ${legacyImpacts.map(im => `
+          <div class="swap-row">
+            <div><span class="swap-act">${esc(im.change)}</span>${im.delta ? `<span class="swap-pts">${esc(im.delta)}</span>` : ''}</div>
+          </div>`).join('')}
+      </div>`;
+    } else if (adapts.length) {
+      swapsHtml = `<div class="swap-section">
+        <div class="swap-hdr">🔄 Recipe Adaptations Applied:</div>
+        ${adapts.map(a => `<div class="swap-row"><span class="swap-act">${esc(a)}</span></div>`).join('')}
+      </div>`;
+    }
+
+    const contribs = (hs && Array.isArray(hs.ingredientContributions)) ? hs.ingredientContributions : [];
     const breakdownHtml = contribs.length
       ? `<div class="health-breakdown">
-           <div style="font-weight:800;margin-bottom:4px;color:#0f172a;">Ingredient Health Contribution (est. per adult serving):</div>
+           <div style="font-weight:800;margin-bottom:4px;color:#0f172a;">Key Ingredient Score Contributions (est. per adult serving):</div>
            ${contribs.map(c => {
              const impStr = String(c.impact || '').trim();
              const isNeg = impStr.indexOf('-') === 0;
@@ -1603,16 +1706,18 @@
 
     return `
       <div class="health-box" id="hbox_${esc(recipeId)}">
+        ${hasHs ? `
         <div class="health-top" onclick="toggleHealthBreakdown('${esc(recipeId)}')">
-          <span class="batt-wrap" title="Adapted dish health battery">
+          <span class="batt-wrap" title="Original vs Adapted Health Score">
             <span class="batt-shell"><span class="batt-fill ${colCls}" style="width:${adapted}%;"></span></span>
             <span class="batt-cap"></span>
           </span>
           <span class="health-score-txt">Health ${esc(scoreTxt)}</span>
           ${kcalTxt ? `<span class="health-kcal">• ${esc(kcalTxt)}</span>` : ''}
-          ${contribs.length ? `<span class="health-hint">ℹ️ Breakdown</span>` : ''}
-        </div>
+          ${contribs.length ? `<span class="health-hint">ℹ️ Ingredients</span>` : ''}
+        </div>` : ''}
         ${goalsHtml}
+        ${swapsHtml}
         ${breakdownHtml}
       </div>`;
   }
@@ -1677,8 +1782,17 @@
             rec.ingredients = res.scaledRecipe.ingredients;
             rec.prerequisites = res.scaledRecipe.prerequisites || [];
             rec.prepSteps = res.scaledRecipe.steps || [];
-            if (rec.recommendedSide && Array.isArray(res.scaledRecipe.sidePrepSteps) && res.scaledRecipe.sidePrepSteps.length) {
-              rec.recommendedSide.prepSteps = res.scaledRecipe.sidePrepSteps;
+            if (!rec.recommendedSide && (res.scaledRecipe.sideName || (res.scaledRecipe.sideIngredients && res.scaledRecipe.sideIngredients.length) || (res.scaledRecipe.sidePrepSteps && res.scaledRecipe.sidePrepSteps.length))) {
+              rec.recommendedSide = { name: res.scaledRecipe.sideName || 'Side Dish', ingredients: [], prepSteps: [] };
+            }
+            if (rec.recommendedSide) {
+              if (res.scaledRecipe.sideName) rec.recommendedSide.name = res.scaledRecipe.sideName;
+              if (Array.isArray(res.scaledRecipe.sideIngredients) && res.scaledRecipe.sideIngredients.length) {
+                rec.recommendedSide.ingredients = res.scaledRecipe.sideIngredients;
+              }
+              if (Array.isArray(res.scaledRecipe.sidePrepSteps) && res.scaledRecipe.sidePrepSteps.length) {
+                rec.recommendedSide.prepSteps = res.scaledRecipe.sidePrepSteps;
+              }
             }
             if (res.scaledRecipe.storageRule) rec.storageRule = res.scaledRecipe.storageRule;
             if (res.scaledRecipe.reheatTip) rec.reheatTip = res.scaledRecipe.reheatTip;
@@ -1700,31 +1814,36 @@
 
   function renderScaledRecipeOutput(dishTitle, scaled) {
     document.getElementById('scaleResultWrap').classList.remove('hidden');
+    const perfTxt = (scaled.perf && scaled.perf.totalMs) ? ` • ⚡ ${(scaled.perf.totalMs / 1000).toFixed(1)}s` : '';
     document.getElementById('scaleSummaryBox').innerHTML =
-      `✅ <strong>${esc(scaled.scaledLabel || 'Scaled Recipe')}</strong><br>${esc(scaled.scaleSummary || '')}${scaled.servingsNote ? '<br><em>' + esc(scaled.servingsNote) + '</em>' : ''}`;
+      `✅ <strong>${esc(scaled.scaledLabel || 'Scaled Recipe')}</strong>${esc(perfTxt)}<br>${esc(scaled.scaleSummary || '')}${scaled.servingsNote ? '<br><em>' + esc(scaled.servingsNote) + '</em>' : ''}`;
 
-    const prereqs = Array.isArray(scaled.prerequisites) ? scaled.prerequisites.filter(Boolean) : [];
+    const prereqs = cleanPrereqs(scaled.prerequisites);
     const prereqBox = document.getElementById('scalePrereqBox');
     if (prereqs.length) {
       prereqBox.classList.remove('hidden');
-      prereqBox.innerHTML = `<strong>⏰ Advance Prep / Prerequisites:</strong><ul>${prereqs.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
+      prereqBox.innerHTML = `<strong>⏰ Advance Prep:</strong><ul>${prereqs.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
     } else {
       prereqBox.classList.add('hidden');
     }
 
     const ings = Array.isArray(scaled.ingredients) ? scaled.ingredients : [];
     document.getElementById('scaleIngList').innerHTML = ings.map(i =>
-      `<li><span><strong>${esc(i.item)}</strong>${i.isSide ? '<span class="side-pill">side</span>' : ''}</span><span>${esc(i.qty || '')}${i.estPriceGbp ? ' <span class="price-tag">' + esc(formatGbp(i.estPriceGbp)) + '</span>' : ''}</span></li>`
+      `<li><span><strong>${esc(i.item)}</strong></span><span>${esc(i.qty || '')}${i.estPriceGbp ? ' <span class="price-tag">' + esc(formatGbp(i.estPriceGbp)) + '</span>' : ''}</span></li>`
     ).join('');
 
     const steps = Array.isArray(scaled.steps) ? scaled.steps : [];
     document.getElementById('scaleStepsList').innerHTML = steps.map(s => `<li>${esc(s)}</li>`).join('');
 
+    const sideIngs = Array.isArray(scaled.sideIngredients) ? scaled.sideIngredients : [];
     const sideSteps = Array.isArray(scaled.sidePrepSteps) ? scaled.sidePrepSteps.filter(Boolean) : [];
     const sideWrap = document.getElementById('scaleSideStepsWrap');
-    if (sideSteps.length) {
+    if (sideIngs.length || sideSteps.length) {
       sideWrap.classList.remove('hidden');
-      sideWrap.innerHTML = `<strong>🍚 Side Dish Preparation:</strong><ol>${sideSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
+      sideWrap.innerHTML =
+        `<strong>🍚 Side Dish${scaled.sideName ? ': ' + esc(scaled.sideName) : ''}</strong>` +
+        (sideIngs.length ? `<div class="side-ing-box"><div class="side-ing-hdr">Side Ingredients (${sideIngs.length})</div><ul class="ing-grid-2col">${sideIngs.map(i => `<li><span class="ig-name">${esc(i.item)}</span><span class="ig-qty">${esc(i.qty || '')}</span></li>`).join('')}</ul></div>` : '') +
+        (sideSteps.length ? `<ol>${sideSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : '');
     } else {
       sideWrap.classList.add('hidden');
     }
@@ -1739,10 +1858,11 @@
       `🍳 *${dishTitle}* (${scaled.scaledLabel || scaled.targetScale || 'Scaled'})`,
       scaled.scaleSummary || '',
       prereqs.length ? '\n*Advance Prep:*\n' + prereqs.map(p => `• ${p}`).join('\n') : '',
-      '\n*Ingredients:*',
+      '\n*Main Ingredients:*',
       ...ings.map(i => `• ${i.item}${i.qty ? ' — ' + i.qty : ''}`),
       '\n*Steps:*',
       ...steps.map((s, idx) => `${idx + 1}. ${s}`),
+      sideIngs.length ? `\n*Side Ingredients (${scaled.sideName || 'Side'}):*\n` + sideIngs.map(i => `• ${i.item}${i.qty ? ' — ' + i.qty : ''}`).join('\n') : '',
       sideSteps.length ? '\n*Side Dish Prep:*\n' + sideSteps.map((s, idx) => `${idx + 1}. ${s}`).join('\n') : ''
     ].filter(Boolean).join('\n');
     lastScaledPlainText = plain;
@@ -1863,10 +1983,12 @@
     document.getElementById('step3').classList.add('hidden');
     updateDrawerLayout();
 
+    const perfEl = document.getElementById('perfPill');
     if (!plan || plan.empty || !Array.isArray(plan.recipes) || !plan.recipes.length) {
       currentPlan = null;
       document.getElementById('approvedBanner').classList.add('hidden');
       document.getElementById('dishBulkBar').classList.add('hidden');
+      perfEl.classList.add('hidden');
       document.getElementById('extraItems').value = '';
       document.getElementById('heroSub').innerText = activeRole === 'guest'
         ? 'Choose Surprise Me or Pick Base Ingredients above, then tap Generate.'
@@ -1878,6 +2000,14 @@
 
     currentPlan = plan;
     document.getElementById('heroSub').innerText = (plan.createdLabel || '') + ' • ' + (plan.weekSummary || '');
+
+    const perfStr = formatPerfBadge(plan.perf);
+    if (perfStr) {
+      perfEl.innerText = perfStr;
+      perfEl.classList.remove('hidden');
+    } else {
+      perfEl.classList.add('hidden');
+    }
 
     const isApproved = String(plan.status || '').indexOf('Approved') === 0;
     document.getElementById('approvedBanner').classList.toggle('hidden', !isApproved);
@@ -1917,24 +2047,29 @@
         const isChecked = isKept || approvedSet.has(r.id);
         const isFav = isDishFavourited(r.title);
 
-        // 1. Complete adapted ingredients (main + side)
-        const ings = Array.isArray(r.ingredients) ? r.ingredients : [];
-        const ingsHtml = ings.length
+        // 1. Exhaustive Main Dish Ingredients (2-column, collapsible > 8 items)
+        const side = r.recommendedSide || null;
+        let sideIngs = (side && Array.isArray(side.ingredients)) ? side.ingredients : [];
+        let mainIngs = Array.isArray(r.ingredients) ? r.ingredients : [];
+        if (!sideIngs.length && mainIngs.some(i => i && i.isSide)) {
+          sideIngs = mainIngs.filter(i => i && i.isSide);
+          mainIngs = mainIngs.filter(i => i && !i.isSide);
+        }
+
+        const ingsHtml = mainIngs.length
           ? `<div class="cook-block">
-               <div class="cook-block-hdr">🧾 Ingredients (${ings.length} — Health &amp; Allergen Adapted)</div>
-               <ul class="ing-grid">${ings.map(i =>
-                 `<li><span>${esc(i.item)}${i.isSide ? '<span class="side-pill">side</span>' : ''}</span><span class="ig-qty">${esc(i.qty || '')}</span></li>`
-               ).join('')}</ul>
+               <div class="cook-block-hdr">🧾 Ingredients (${mainIngs.length} — Health &amp; Allergen Adapted)</div>
+               ${renderTwoColIngList(mainIngs, 'ming_' + r.id, 8)}
              </div>`
           : '';
 
-        // 2. Prerequisites (soaking, marinating, advance prep)
-        const prereqs = Array.isArray(r.prerequisites) ? r.prerequisites.filter(Boolean) : [];
+        // 2. Advance Prep / Prerequisites — OMITTED completely if none required
+        const prereqs = cleanPrereqs(r.prerequisites);
         const prereqHtml = prereqs.length
-          ? `<div class="prereq-box"><strong>⏰ Advance Prep / Prerequisites:</strong><ul>${prereqs.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`
+          ? `<div class="prereq-box"><strong>⏰ Advance Prep:</strong><ul>${prereqs.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`
           : '';
 
-        // 3. Detailed preparation steps (auto-updated by Scale & Cook)
+        // 3. Detailed, Dummy-Proof Preparation Steps (auto-updated by Scale & Cook)
         const prepSteps = (Array.isArray(r.prepSteps) && r.prepSteps.length)
           ? r.prepSteps
           : (r.scaledRecipe && Array.isArray(r.scaledRecipe.steps) ? r.scaledRecipe.steps : []);
@@ -1945,12 +2080,12 @@
              </div>`
           : (r.appliancePlan ? `<div class="appl"><strong>⚙️ Cooking Method:</strong> ${esc(r.appliancePlan)}</div>` : '');
 
-        // 4. Side dish with its own preparation instructions
-        const side = r.recommendedSide || null;
+        // 4. Complete Side Dish (Name + Exhaustive 2-Col Side Ingredients + Detailed Side Steps + Storage)
         const sideSteps = (side && Array.isArray(side.prepSteps)) ? side.prepSteps.filter(Boolean) : [];
         const sideHtml = (side && side.name)
           ? `<div class="side-box">
                <strong>🍚 Side Dish: ${esc(side.name)}</strong>${side.whyBest ? ' — ' + esc(side.whyBest) : ''}
+               ${sideIngs.length ? `<div class="side-ing-box"><div class="side-ing-hdr">Side Ingredients (${sideIngs.length})</div>${renderTwoColIngList(sideIngs, 'sing_' + r.id, 6)}</div>` : ''}
                ${sideSteps.length ? `<ol>${sideSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
                ${side.prepAndStorage ? `<div><em>Side Storage:</em> ${esc(side.prepAndStorage)}</div>` : ''}
              </div>`
@@ -1964,24 +2099,21 @@
              </div>`
           : '';
 
-        // 6. Collapsed "More Info" (Health Score, General Notes & Adaptations, Plate Split, Original Recipe Link)
-        const adapts = Array.isArray(r.adaptations) ? r.adaptations : [];
-        const impacts = (r.healthScore && Array.isArray(r.healthScore.adaptationImpacts)) ? r.healthScore.adaptationImpacts : [];
-        const adaptHtml = impacts.length
-          ? impacts.map(im => `<li>${esc(im.change)}${im.delta ? `<span class="delta-pill">${esc(im.delta)}</span>` : ''}</li>`).join('')
-          : adapts.map(a => `<li>${esc(a)}</li>`).join('');
-        const healthHtml = renderHealthBatteryHtml(r.healthScore, r.id);
-        const hsVal = (r.healthScore && r.healthScore.adaptedScore) ? `🔋 ${r.healthScore.adaptedScore}% • ` : '';
+        // 6. Collapsed "More Info" — Health Score (with integrated Swaps & Score Benefit) + Original Recipe Link + Plate Split
+        const healthHtml = renderHealthBatteryHtml(r.healthScore, r.id, r.adaptations);
+        const hs = r.healthScore || null;
+        const hsVal = (hs && hs.adaptedScore)
+          ? (hs.originalScore && hs.originalScore !== hs.adaptedScore ? `🔋 ${hs.originalScore}% → ${hs.adaptedScore}% • ` : `🔋 ${hs.adaptedScore}% • `)
+          : '';
 
         const moreInfoHtml = `
           <details class="more-info">
-            <summary><span>ℹ️ More Info: ${esc(hsVal)}Health Score, Adaptations &amp; Original Recipe</span></summary>
+            <summary><span>ℹ️ More Info: ${esc(hsVal)}Health Score, Swaps &amp; Original Recipe</span></summary>
             <div class="more-info-body">
               ${healthHtml}
               <div class="sources">
                 <a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(src.dishName || r.title)} (${esc(src.siteName || 'Recipe')}) ↗</a>
               </div>
-              ${adaptHtml ? `<div class="hack"><strong>Notes &amp; Adaptations:</strong><ul>${adaptHtml}</ul></div>` : ''}
               ${r.plateSplit ? `<div class="appl"><strong>👨‍👩‍👧‍👦 Plate Split:</strong> ${esc(r.plateSplit)}</div>` : ''}
             </div>
           </details>`;
@@ -2075,11 +2207,12 @@
       : [];
 
     btn.disabled = true;
+    const reqStartMs = Date.now();
     let elapsed = 0;
     const baseLabel = keepLiked
       ? `⚡ Keeping ${selectedIds.length} & generating fresh dishes`
       : '⚡ Generating cook-ready dishes in parallel';
-    btn.innerText = `${baseLabel}… 0s (usually 8–18s)`;
+    btn.innerText = `${baseLabel}… 0s (usually 15–30s)`;
 
     const genTimer = setInterval(function() {
       elapsed += 1;
@@ -2093,6 +2226,8 @@
         if (activeRole === 'guest' && newPlan.guestRemaining !== null && newPlan.guestRemaining !== undefined) {
           document.getElementById('guestQuotaTag').innerText = `(${newPlan.guestRemaining} fresh generations left today)`;
         }
+        if (!newPlan.perf) newPlan.perf = {};
+        newPlan.perf.totalMs = Date.now() - reqStartMs;
         renderPlan(newPlan);
       })
       .withFailureHandler(function(err) {
@@ -2471,10 +2606,12 @@
     }
     const parts = raw.split(/[\r\n,;|]+/).map(s => s.replace(/^[\s•\-\*☐☑✓✔\[\]xX\d.)]+(?=\s)/, '').trim()).filter(Boolean);
     parts.forEach(p => {
-      const m = p.match(/^(.+?)\s*(?:[-–—:]|\s+-\s+)\s*(\d.*)$/);
-      const itemNm = m ? m[1].trim() : p;
-      const itemQty = m ? m[2].trim() : (parts.length === 1 ? fallbackQty : '');
-      const existing = activeShopData.items.find(x => x.item.toLowerCase() === itemNm.toLowerCase());
+      const sepM = p.match(/^(.+?)\s*(?:[-–—:]|\s+-\s+)\s*(\d.*)$/);
+      const trailM = !sepM ? p.match(/^([A-Za-z][A-Za-z\s&'\/]+?)\s+(\d+(?:\.\d+)?(?:\s*(?:g|kg|ml|l|pack|packs|tin|tins|pint|pints|bunch|bunches))?)$/i) : null;
+      const itemNm = sepM ? sepM[1].trim() : (trailM ? trailM[1].trim() : p);
+      const itemQty = sepM ? sepM[2].trim() : (trailM ? trailM[2].trim() : (parts.length === 1 ? fallbackQty : ''));
+      const normKey = itemNm.toLowerCase().replace(/s$/, '');
+      const existing = activeShopData.items.find(x => x.item.toLowerCase().replace(/s$/, '') === normKey);
       if (existing) {
         if (itemQty) existing.qty = itemQty;
         existing.checked = false;
@@ -2688,6 +2825,7 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
+
 
 </script>
 </body>

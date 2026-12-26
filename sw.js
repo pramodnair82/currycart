@@ -1,4 +1,4 @@
-const CACHE_NAME = 'currycart-shell-v3';
+const CACHE_NAME = 'currycart-shell-v3.1';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -12,7 +12,9 @@ const SHELL_FILES = [
 self.addEventListener('install', function(event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(SHELL_FILES).catch(function() {});
+      return cache.addAll(
+        SHELL_FILES.map(function(u) { return new Request(u, { cache: 'reload' }); })
+      ).catch(function() {});
     })
   );
   self.skipWaiting();
@@ -35,20 +37,30 @@ self.addEventListener('fetch', function(event) {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Never cache Google Apps Script API calls — only same-origin PWA files
+  // Never intercept or cache Google Apps Script API calls
   if (url.origin !== self.location.origin) return;
 
+  // Always fetch fresh from network (bypassing HTTP/CDN cache) on every load/refresh;
+  // fall back to offline cache ONLY when network fails.
+  const freshReq = new Request(req.url, {
+    method: 'GET',
+    cache: 'no-store',
+    credentials: 'same-origin'
+  });
+
   event.respondWith(
-    fetch(req)
+    fetch(freshReq)
       .then(function(res) {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(function(cache) {
-          cache.put(req, copy);
-        });
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(req, copy);
+          });
+        }
         return res;
       })
       .catch(function() {
-        return caches.match(req);
+        return caches.match(req, { ignoreSearch: true });
       })
   );
 });
